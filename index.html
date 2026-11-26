@@ -412,6 +412,10 @@
       range: '30d',
       jobFilter: 'all',
       jobBoroughFilter: 'all',
+      jobTypeFilter: 'all',
+      jobPostcodeFilter: '',
+      creatingJob: false,
+      newJobCreatorType: 'Company',
       regFilter: 'all',
       regBoroughFilter: 'all',
       regPostcodeFilter: '',
@@ -419,13 +423,16 @@
       selectedRegistrationId: null,
       creatingRegistration: false,
       newRegRole: 'Job Giver',
+      newRegGiverType: 'Company',
       giverFilter: 'all',
+      giverTypeFilter: 'all',
       giverBoroughFilter: 'all',
       giverPostcodeFilter: '',
       giverPhoneFilter: '',
       giverSearch: '',
       selectedJobGiverId: null,
       creatingJobGiver: false,
+      newGiverAccountType: 'Company',
       takerFilter: 'all',
       takerBoroughFilter: 'all',
       takerPostcodeFilter: '',
@@ -549,6 +556,21 @@
           notes: [
             { actor: 'Liam Walsh (Controller)', time: '2026-11-24 09:45', text: 'Requested clearer 16-digit SIA badge upload before enabling shift acceptance.' }
           ]
+        },
+        {
+          id: 'REG-1043', name: 'Amelia Foster', giverType: 'Individual', entityType: 'Individual Person', role: 'Job Giver',
+          address: '18 Calthorpe Road', city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B15 2TT', date: '2026-11-26 16:40', status: 'Pending Approval',
+          contactName: 'Amelia Foster', contactRole: 'Homeowner / Private Hirer', email: 'amelia.foster@example.co.uk', phone: '+44 7700 900612',
+          companyNo: 'Individual KYC (No Company Reg)', vatNo: 'N/A (Private Individual)', trade: 'Residential Cleaning & Private Event Security',
+          controller: 'Sophie Turner', scope: 'Own Personal Bookings & Job Location Postcode', kycConsent: 'Accepted (2026-11-26)',
+          checks: [
+            { label: 'Email & UK mobile OTP verified', done: true, meta: 'Verified' },
+            { label: 'Government Photo ID & Proof of UK Address', done: true, meta: 'Birmingham City Council · B15 2TT' },
+            { label: 'Job Location Postcode & Safety Check', done: false, meta: 'Pending final approval' }
+          ],
+          notes: [
+            { actor: 'System', time: '2026-11-26 16:40', text: 'Registered as Individual Person Job Giver (Job location postcode: B15 2TT).' }
+          ]
         }
       ],
       jobGivers: [
@@ -585,12 +607,20 @@
           notes: [{ actor: 'Liam Walsh (Controller)', time: '2026-11-25 09:00', text: 'Morning perimeter shift posted for tomorrow.' }]
         },
         {
-          id: 'JG-205', company: 'Metro Retail Group', tradingName: 'Metro Venues', entityType: 'Limited Company (Ltd)', contact: 'Claire Evans', contactRole: 'Events Lead',
+          id: 'JG-205', giverType: 'Company', company: 'Metro Retail Group', tradingName: 'Metro Venues', entityType: 'Limited Company (Ltd)', contact: 'Claire Evans', contactRole: 'Events Lead',
           email: 'claire@metroretail.co.uk', phone: '+44 121 496 0551', address: '22 Exhibition Way',
           city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B4 6AA', sector: 'Event & Retail Operations', regNo: '07741290', vatNo: 'GB 198 4412 00',
           insuranceStatus: 'Renewal Due Soon', controller: 'Sophie Turner',
           activeJobs: 2, totalJobs: 15, sites: 2, status: 'Paused', joined: '2026-08-30',
           notes: [{ actor: 'Alex Morgan (Management)', time: '2026-11-24 18:00', text: 'Account temporarily paused after weekend venue clean.' }]
+        },
+        {
+          id: 'JG-206', giverType: 'Individual', company: 'Oliver Bennett (Individual)', tradingName: 'Private Hirer', entityType: 'Individual Person', contact: 'Oliver Bennett', contactRole: 'Private Hirer',
+          email: 'oliver.bennett@example.co.uk', phone: '+44 7700 900745', address: '14 Queen\'s Gate Gardens',
+          city: 'London', borough: 'Kensington & Chelsea', postcode: 'SW7 2AZ', sector: 'Private Residence & Event Hire', regNo: 'Individual KYC Verified', vatNo: 'N/A (Private Individual)',
+          insuranceStatus: 'Personal Hirer Verified', controller: 'Liam Walsh',
+          activeJobs: 1, totalJobs: 3, sites: 1, status: 'Active', joined: '2026-11-10',
+          notes: [{ actor: 'Liam Walsh (Controller)', time: '2026-11-26 19:30', text: 'Verified Photo ID & job location UK postcode SW7 2AZ for private reception security.' }]
         }
       ],
       jobTakers: [
@@ -670,9 +700,29 @@
       ],
       jobs: [
         {
-          id: 'JOB-8821', title: 'Night Gate Security — Trafford Park', giver: 'Apex Security Ltd', giverContact: 'Hannah Clarke',
+          id: 'JOB-8822', title: 'Private Residence Event Security — Kensington', giver: 'Oliver Bennett (Individual)', giverContact: 'Oliver Bennett', creatorType: 'Individual',
+          taker: 'Unassigned', takerDocs: 'N/A', controller: 'Liam Walsh',
+          site: '14 Queen\'s Gate Gardens, Kensington, London SW7 2AZ', city: 'London', borough: 'Kensington & Chelsea', postcode: 'SW7 2AZ', date: '2026-11-27', shift: '17:00–23:30',
+          peopleRequired: 1, bookingMethod: 'Apply & Approve', bookingStatus: 'Open (1 Applicant)', status: 'Open',
+          arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending', arrivalMethod: 'In-app Arrival + Photo',
+          description: 'Private family gathering front-door guest list check and garden entrance cover. Individual residential location.',
+          requirements: 'Valid SIA Door Supervisor badge, smart suit, discrete guest handling.',
+          contactInstructions: 'Ring bell #2 upon arrival at SW7 2AZ; call Oliver Bennett directly.',
+          rateGbp: 195, invoiceRef: 'Unbilled',
+          giverPhotos: 1, takerPhotos: 0,
+          photos: [
+            { id: 'PH-109', byRole: 'Job Giver', byName: 'Oliver Bennett', label: 'Front Entrance & Gatehouse Point', time: '2026-11-26 19:20', review: 'Accepted' }
+          ],
+          calls: [],
+          decisions: [],
+          timeline: [
+            { actor: 'Oliver Bennett (Individual)', time: '2026-11-26 19:20', event: 'Individual person job published for location postcode SW7 2AZ (Open)' }
+          ]
+        },
+        {
+          id: 'JOB-8821', title: 'Night Gate Security — Trafford Park', giver: 'Apex Security Ltd', giverContact: 'Hannah Clarke', creatorType: 'Company',
           taker: 'Daniel Okafor', takerDocs: 'Verified', controller: 'Sophie Turner',
-          site: 'Trafford Park Distribution Hub, Unit 4, Manchester M17 1AB', city: 'Manchester', borough: 'Trafford Council', date: '2026-11-26', shift: '20:00–06:00',
+          site: 'Trafford Park Distribution Hub, Unit 4, Manchester M17 1AB', city: 'Manchester', borough: 'Trafford Council', postcode: 'M17 1AB', date: '2026-11-26', shift: '20:00–06:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Confirmed', status: 'Active',
           arrival: 'On Site (Confirmed)', arrivalTime: '2026-11-26 19:54', arrivalMethod: 'In-app Arrival + Photo',
           description: 'Overnight gatehouse access control, vehicle logbook checks, and hourly perimeter walk.',
@@ -703,9 +753,9 @@
           ]
         },
         {
-          id: 'JOB-8820', title: 'Office Deep Clean — Floor 4–6', giver: 'CleanBright Facilities', giverContact: 'David Patel',
+          id: 'JOB-8820', title: 'Office Deep Clean — Floor 4–6', giver: 'CleanBright Facilities', giverContact: 'David Patel', creatorType: 'Company',
           taker: 'Priya Nair', takerDocs: 'Verified', controller: 'Liam Walsh',
-          site: 'Bishopsgate Tower, Floors 4–6, London EC2A 4NE', city: 'London', borough: 'City of London', date: '2026-11-26', shift: '18:00–22:00',
+          site: 'Bishopsgate Tower, Floors 4–6, London EC2A 4NE', city: 'London', borough: 'City of London', postcode: 'EC2A 4NE', date: '2026-11-26', shift: '18:00–22:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Confirmed', status: 'Active',
           arrival: 'On Site (Confirmed)', arrivalTime: '2026-11-26 17:55', arrivalMethod: 'In-app Arrival + Photo',
           description: 'Evening deep clean of executive meeting rooms, kitchenettes, and washrooms on floors 4 to 6.',
@@ -732,9 +782,9 @@
           ]
         },
         {
-          id: 'JOB-8819', title: 'Retail Atrium Guarding', giver: 'Harbour Mall Estates', giverContact: 'Sarah Jenkins',
+          id: 'JOB-8819', title: 'Retail Atrium Guarding', giver: 'Harbour Mall Estates', giverContact: 'Sarah Jenkins', creatorType: 'Company',
           taker: 'Marcus Bennett', takerDocs: 'Pending Controller Check', controller: 'Sophie Turner',
-          site: 'Harbour Mall, South Atrium, Liverpool L1 8JQ', city: 'Liverpool', borough: 'Liverpool City Council', date: '2026-11-26', shift: '19:00–03:00',
+          site: 'Harbour Mall, South Atrium, Liverpool L1 8JQ', city: 'Liverpool', borough: 'Liverpool City Council', postcode: 'L1 8JQ', date: '2026-11-26', shift: '19:00–03:00',
           peopleRequired: 1, bookingMethod: 'Apply & Approve', bookingStatus: 'Assigned', status: 'Assigned',
           arrival: 'En Route (ETA 15 mins)', arrivalTime: 'Pending', arrivalMethod: 'In-app Arrival + Photo',
           description: 'Atrium patrol and late-night closing support for retail tenants.',
@@ -757,9 +807,9 @@
           ]
         },
         {
-          id: 'JOB-8818', title: 'Warehouse Perimeter Shift', giver: 'NorthGate Logistics', giverContact: 'Tom Bradshaw',
+          id: 'JOB-8818', title: 'Warehouse Perimeter Shift', giver: 'NorthGate Logistics', giverContact: 'Tom Bradshaw', creatorType: 'Company',
           taker: 'Unassigned', takerDocs: 'N/A', controller: 'Liam Walsh',
-          site: 'NorthGate Depot 2, Leeds LS10 1JQ', city: 'Leeds', borough: 'Leeds City Council', date: '2026-11-27', shift: '08:00–16:00',
+          site: 'NorthGate Depot 2, Leeds LS10 1JQ', city: 'Leeds', borough: 'Leeds City Council', postcode: 'LS10 1JQ', date: '2026-11-27', shift: '08:00–16:00',
           peopleRequired: 2, bookingMethod: 'Apply & Approve', bookingStatus: 'Open (2 Applicants)', status: 'Open',
           arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending', arrivalMethod: 'In-app Arrival + Photo',
           description: 'Daytime loading dock gate control and contractor sign-in.',
@@ -777,9 +827,9 @@
           ]
         },
         {
-          id: 'JOB-8815', title: 'Post-Event Venue Cleaning', giver: 'Metro Retail Group', giverContact: 'Claire Evans',
+          id: 'JOB-8815', title: 'Post-Event Venue Cleaning', giver: 'Metro Retail Group', giverContact: 'Claire Evans', creatorType: 'Company',
           taker: 'Amina Hassan', takerDocs: 'Verified', controller: 'Sophie Turner',
-          site: 'Metro Exhibition Hall, Birmingham B4 6AA', city: 'Birmingham', borough: 'Birmingham City Council', date: '2026-11-25', shift: '22:00–04:00',
+          site: 'Metro Exhibition Hall, Birmingham B4 6AA', city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B4 6AA', date: '2026-11-25', shift: '22:00–04:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Completed', status: 'Completed',
           arrival: 'Completed & Approved', arrivalTime: '2026-11-25 21:52', arrivalMethod: 'In-app Arrival + Photo',
           description: 'Full post-event floor, concourse, and waste clearance.',
@@ -807,9 +857,9 @@
           ]
         },
         {
-          id: 'JOB-8814', title: 'Weekend Reception Cover', giver: 'Apex Security Ltd', giverContact: 'Hannah Clarke',
+          id: 'JOB-8814', title: 'Weekend Reception Cover', giver: 'Apex Security Ltd', giverContact: 'Hannah Clarke', creatorType: 'Company',
           taker: 'Callum Reid', takerDocs: 'More Info Requested', controller: 'Liam Walsh',
-          site: 'St. Peter Square Lobby, Manchester M2 5DB', city: 'Manchester', borough: 'Manchester City Council', date: '2026-11-24', shift: '09:00–17:00',
+          site: 'St. Peter Square Lobby, Manchester M2 5DB', city: 'Manchester', borough: 'Manchester City Council', postcode: 'M2 5DB', date: '2026-11-24', shift: '09:00–17:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Cancelled', status: 'Cancelled',
           arrival: 'Cancelled by Giver', arrivalTime: 'N/A', arrivalMethod: 'N/A',
           description: 'Front-of-house reception security cover.',
@@ -997,6 +1047,7 @@
       state.selectedJobTakerId = null;
       state.creatingJobTaker = false;
       state.selectedJobId = null;
+      state.creatingJob = false;
     }
 
     function getCurrentThemeMode() {
@@ -1715,6 +1766,8 @@
       ];
       const r = state.newRegRole === 'Job Taker' ? 'Job Taker' : 'Job Giver';
       const isGiver = r === 'Job Giver';
+      const isIndividualGiver = isGiver && state.newRegGiverType === 'Individual';
+      const isCompanyGiver = isGiver && !isIndividualGiver;
       const isTaker = r === 'Job Taker';
 
       return `
@@ -1757,16 +1810,37 @@
                     `;
                   }).join('')}
                 </div>
+                ${isGiver ? `
+                  <div class="pt-3 border-t border-[var(--border)] space-y-2">
+                    <div class="text-xs font-medium text-[var(--muted-foreground)]">Are you registering as a Company or an Individual Person?</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                      ${[
+                        { value: 'Company', title: 'Company / Business', desc: 'Limited company, LLP, or organisation (Companies House / UK KYB)' },
+                        { value: 'Individual', title: 'Individual Person', desc: 'Private homeowner or personal event hirer (Photo ID & Job Location Postcode)' }
+                      ].map(gt => {
+                        const active = state.newRegGiverType === gt.value;
+                        return `
+                          <button type="button" data-reg-giver-type="${gt.value}" class="reg-giver-type-card text-left p-2.5 rounded-xl border transition ${
+                            active ? 'bui-selected-card' : 'border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]'
+                          }">
+                            <div class="font-semibold">${gt.title}</div>
+                            <div class="text-[var(--muted-foreground)] mt-0.5">${gt.desc}</div>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                ` : ''}
               </div>
 
               <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4 text-xs">
-                <h3 class="text-sm font-semibold">2. ${isGiver ? 'UK Business KYB &amp; Authorised Contact' : 'UK Worker KYC, Right-to-Work &amp; Licences'}</h3>
+                <h3 class="text-sm font-semibold">2. ${isCompanyGiver ? 'UK Business KYB &amp; Authorised Contact' : isIndividualGiver ? 'Individual Person KYC &amp; Job Location Details' : 'UK Worker KYC, Right-to-Work &amp; Licences'}</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-[var(--muted-foreground)] mb-1">${isGiver ? 'Legal Business Name *' : 'Full Legal Name (as on Passport/ID) *'}</label>
-                    <input id="new-reg-name" required type="text" placeholder="${isGiver ? 'e.g., Horizon Security UK Ltd' : 'e.g., Jordan Patel'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                    <label class="block text-[var(--muted-foreground)] mb-1">${isCompanyGiver ? 'Legal Business Name *' : 'Full Legal Name (as on Passport/ID) *'}</label>
+                    <input id="new-reg-name" required type="text" placeholder="${isCompanyGiver ? 'e.g., Horizon Security UK Ltd' : 'e.g., Jordan Patel'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                   </div>
-                  ${isGiver ? `
+                  ${isCompanyGiver ? `
                     <div>
                       <label class="block text-[var(--muted-foreground)] mb-1">UK Legal Entity Type *</label>
                       <select id="new-reg-entity" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
@@ -1787,6 +1861,19 @@
                     <div>
                       <label class="block text-[var(--muted-foreground)] mb-1">Contact Role / Title *</label>
                       <input id="new-reg-contact-role" required type="text" placeholder="e.g., Operations Director" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                    </div>
+                  ` : isIndividualGiver ? `
+                    <div>
+                      <label class="block text-[var(--muted-foreground)] mb-1">Government Photo ID *</label>
+                      <select id="new-reg-photoid" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                        <option value="British / Irish Passport">British / Irish Passport</option>
+                        <option value="UK Photocard Driving Licence">UK Photocard Driving Licence</option>
+                        <option value="Foreign Passport / eVisa">Foreign Passport / eVisa</option>
+                      </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-[var(--muted-foreground)] mb-1">Hire Category / Need *</label>
+                      <input id="new-reg-trade" required type="text" placeholder="e.g., Residential Cleaning / Private Event Security" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                     </div>
                   ` : `
                     <div>
@@ -1811,8 +1898,8 @@
                     <input id="new-reg-phone" required type="tel" placeholder="+44 7700 900000" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                   </div>
                   <div class="sm:col-span-2">
-                    <label class="block text-[var(--muted-foreground)] mb-1">${isGiver ? 'Registered UK Business Address *' : 'Current UK Residential Address *'}</label>
-                    <input id="new-reg-address" required type="text" placeholder="${isGiver ? 'e.g., Unit 4, Trafford Park Road' : 'e.g., 42 Broad Street, Flat 6'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                    <label class="block text-[var(--muted-foreground)] mb-1">${isCompanyGiver ? 'Registered UK Business Address *' : isIndividualGiver ? 'Residential / Default Job Location Address *' : 'Current UK Residential Address *'}</label>
+                    <input id="new-reg-address" required type="text" placeholder="${isCompanyGiver ? 'e.g., Unit 4, Trafford Park Road' : 'e.g., 42 Broad Street, Flat 6'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                   </div>
                   <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
@@ -1824,11 +1911,11 @@
                       <input id="new-reg-borough" required type="text" placeholder="e.g., Trafford Council" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                     </div>
                     <div>
-                      <label class="block text-[var(--muted-foreground)] mb-1">UK Postcode *</label>
+                      <label class="block text-[var(--muted-foreground)] mb-1">${isIndividualGiver ? 'Job Location UK Postcode *' : 'UK Postcode *'}</label>
                       <input id="new-reg-postcode" required type="text" placeholder="e.g., M17 1AB" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                     </div>
                   </div>
-                  ${isGiver ? `
+                  ${isCompanyGiver ? `
                     <div>
                       <label class="block text-[var(--muted-foreground)] mb-1">Companies House Number (8 chars) *</label>
                       <input id="new-reg-ref" required type="text" placeholder="e.g., 09482114 or SC123456" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
@@ -1840,6 +1927,10 @@
                     <div class="sm:col-span-2">
                       <label class="block text-[var(--muted-foreground)] mb-1">Business Sector *</label>
                       <input id="new-reg-trade" required type="text" placeholder="e.g., Commercial Security / Facilities Cleaning" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                    </div>
+                  ` : isIndividualGiver ? `
+                    <div class="sm:col-span-2 p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
+                      No Companies House or VAT required for Individual Person hirers — verified via Government Photo ID and Job Location UK Postcode.
                     </div>
                   ` : `
                     <div>
@@ -1894,10 +1985,12 @@
 
                 <!-- UK KYC Document Checklist & Consent -->
                 <div class="pt-3 border-t border-[var(--border)] space-y-2">
-                  <div class="font-semibold">3. ${isGiver ? 'UK Business Verification Documents (KYB)' : 'UK Worker KYC Documents (Private S3 · Controller Reviewed)'}</div>
+                  <div class="font-semibold">3. ${isCompanyGiver ? 'UK Business Verification Documents (KYB)' : isIndividualGiver ? 'Individual Hirer Verification Documents (UK KYC)' : 'UK Worker KYC Documents (Private S3 · Controller Reviewed)'}</div>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    ${(isGiver
+                    ${(isCompanyGiver
                       ? ['Certificate of Incorporation', 'Public & Employers Liability Insurance', 'Proof of UK Business Address (3m)']
+                      : isIndividualGiver
+                      ? ['Government Photo ID Scan', 'Proof of UK Address & Postcode (3m)', 'Job Site Safety Declaration']
                       : ['Government Photo ID Scan', 'Home Office Right-to-Work Proof', 'Proof of UK Address (3m) & Licence']
                     ).map((doc, idx) => `
                       <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] cursor-pointer">
@@ -2051,6 +2144,7 @@
     }
 
     function renderCreateJobGiver() {
+      const isInd = state.newGiverAccountType === 'Individual';
       return `
         <form id="create-giver-form" class="space-y-4">
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
@@ -2059,34 +2153,63 @@
                 ← Back to Job Givers
               </button>
               <div>
-                <h2 class="text-sm font-semibold">Add New Job Giver</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Register a business account with Job Giver mobile access</p>
+                <h2 class="text-sm font-semibold">Add New Job Giver (${isInd ? 'Individual Person' : 'Company / Business'})</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Supports both Company accounts and Individual / Private hirers</p>
               </div>
             </div>
             <button type="submit" class="boardui-btn-primary px-4 py-2 rounded-[10px] text-xs font-medium hover:opacity-95 transition">Create Job Giver</button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
-            <div class="lg:col-span-8 boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-              <h3 class="text-sm font-semibold">UK Business KYB &amp; Authorised Contact</h3>
+            <div class="lg:col-span-8 boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+              <div class="space-y-2">
+                <div class="text-sm font-semibold">1. Are you owning a Company or an Individual Person?</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${[
+                    { value: 'Company', title: 'Company / Business', desc: 'Limited Company, LLP, or Organisation (UK KYB)' },
+                    { value: 'Individual', title: 'Individual Person', desc: 'Private hirer / homeowner (Photo ID & Job Location Postcode)' }
+                  ].map(t => `
+                    <button type="button" data-giver-account-type="${t.value}" class="giver-account-type-card text-left p-3 rounded-xl border transition ${
+                      state.newGiverAccountType === t.value ? 'bui-selected-card' : 'border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]'
+                    }">
+                      <div class="font-semibold">${t.title}</div>
+                      <div class="text-[var(--muted-foreground)] mt-0.5">${t.desc}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <h3 class="text-sm font-semibold pt-2 border-t border-[var(--border)]">2. ${isInd ? 'Individual KYC &amp; Default Job Location' : 'UK Business KYB &amp; Authorised Contact'}</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-[var(--muted-foreground)] mb-1">Legal Business Name *</label><input id="new-giver-company" required type="text" placeholder="e.g., Sterling Retail Security Ltd" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">UK Legal Entity Type *</label><select id="new-giver-entity" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"><option value="Limited Company (Ltd)">Limited Company (Ltd)</option><option value="LLP">Limited Liability Partnership (LLP)</option><option value="Sole Trader / Partnership">Sole Trader / Partnership</option><option value="Public / Charity">Public / Charity</option></select></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">Trading Name</label><input id="new-giver-trading" type="text" placeholder="e.g., Sterling Security" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">Authorised Contact *</label><input id="new-giver-contact" required type="text" placeholder="e.g., Rachel Adams" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">Contact Role / Title *</label><input id="new-giver-role" required type="text" placeholder="e.g., Operations Manager" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">Work Email Address *</label><input id="new-giver-email" required type="email" placeholder="ops@business.co.uk" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">UK Phone (+44) *</label><input id="new-giver-phone" required type="tel" placeholder="+44 161 496 0000" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">Business Sector *</label><input id="new-giver-sector" required type="text" placeholder="e.g., Commercial Security" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div class="sm:col-span-2"><label class="block text-[var(--muted-foreground)] mb-1">Registered UK Address *</label><input id="new-giver-address" required type="text" placeholder="e.g., 10 Market Street" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                ${isInd ? `
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Full Legal Name *</label><input id="new-giver-company" required type="text" placeholder="e.g., Oliver Bennett" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Hire Category *</label><input id="new-giver-sector" required type="text" placeholder="e.g., Private Residence Cleaning / Event Security" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Personal Email *</label><input id="new-giver-email" required type="email" placeholder="name@example.co.uk" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">UK Mobile Phone (+44) *</label><input id="new-giver-phone" required type="tel" placeholder="+44 7700 900000" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                ` : `
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Legal Business Name *</label><input id="new-giver-company" required type="text" placeholder="e.g., Sterling Retail Security Ltd" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">UK Legal Entity Type *</label><select id="new-giver-entity" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"><option value="Limited Company (Ltd)">Limited Company (Ltd)</option><option value="LLP">Limited Liability Partnership (LLP)</option><option value="Sole Trader / Partnership">Sole Trader / Partnership</option><option value="Public / Charity">Public / Charity</option></select></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Trading Name</label><input id="new-giver-trading" type="text" placeholder="e.g., Sterling Security" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Authorised Contact *</label><input id="new-giver-contact" required type="text" placeholder="e.g., Rachel Adams" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Contact Role / Title *</label><input id="new-giver-role" required type="text" placeholder="e.g., Operations Manager" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Work Email Address *</label><input id="new-giver-email" required type="email" placeholder="ops@business.co.uk" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">UK Phone (+44) *</label><input id="new-giver-phone" required type="tel" placeholder="+44 161 496 0000" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Business Sector *</label><input id="new-giver-sector" required type="text" placeholder="e.g., Commercial Security" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                `}
+                <div class="sm:col-span-2"><label class="block text-[var(--muted-foreground)] mb-1">${isInd ? 'UK Address / Job Location Street *' : 'Registered UK Address *'}</label><input id="new-giver-address" required type="text" placeholder="e.g., 14 Queen's Gate Gardens" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
                 <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div><label class="block text-[var(--muted-foreground)] mb-1">UK City / Town *</label><input id="new-giver-city" required type="text" placeholder="e.g., Manchester" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
                   <div><label class="block text-[var(--muted-foreground)] mb-1">UK Borough / Council *</label><input id="new-giver-borough" required type="text" placeholder="e.g., Trafford Council" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                  <div><label class="block text-[var(--muted-foreground)] mb-1">UK Postcode *</label><input id="new-giver-postcode" required type="text" placeholder="e.g., M1 4BT" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">${isInd ? 'Job Location UK Postcode *' : 'UK Postcode *'}</label><input id="new-giver-postcode" required type="text" placeholder="e.g., SW7 2AZ" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
                 </div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">Companies House No. *</label><input id="new-giver-regno" required type="text" placeholder="e.g., 10992811 or SC123456" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div><label class="block text-[var(--muted-foreground)] mb-1">UK VAT Number</label><input id="new-giver-vat" type="text" placeholder="e.g., GB 394 8211 04" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
-                <div class="sm:col-span-2"><label class="block text-[var(--muted-foreground)] mb-1">Public &amp; Employers' Liability Insurance</label><select id="new-giver-insurance" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"><option value="Verified">Verified</option><option value="Pending Check">Pending Check</option></select></div>
+                ${isInd ? `
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Government Photo ID *</label><select id="new-giver-photoid" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"><option value="British / Irish Passport">British / Irish Passport</option><option value="UK Photocard Driving Licence">UK Photocard Driving Licence</option></select></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">KYC &amp; Address Proof Status</label><select id="new-giver-insurance" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"><option value="Personal Hirer Verified">Personal Hirer Verified</option><option value="Pending Check">Pending Check</option></select></div>
+                ` : `
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">Companies House No. *</label><input id="new-giver-regno" required type="text" placeholder="e.g., 10992811 or SC123456" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div><label class="block text-[var(--muted-foreground)] mb-1">UK VAT Number</label><input id="new-giver-vat" type="text" placeholder="e.g., GB 394 8211 04" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" /></div>
+                  <div class="sm:col-span-2"><label class="block text-[var(--muted-foreground)] mb-1">Public &amp; Employers' Liability Insurance</label><select id="new-giver-insurance" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"><option value="Verified">Verified</option><option value="Pending Check">Pending Check</option></select></div>
+                `}
               </div>
             </div>
 
@@ -2133,6 +2256,7 @@
                   <div class="flex items-center gap-2">
                     <h2 class="text-base font-semibold">${g.company}</h2>
                     <span class="font-mono text-xs text-[var(--muted-foreground)]">${g.id}</span>
+                    <span class="bui-chip ${(g.giverType || 'Company') === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${g.giverType || 'Company'}</span>
                     ${statusBadge(g.status)}
                   </div>
                   <div class="text-xs text-[var(--muted-foreground)]">${g.sector} · Joined ${g.joined} · ${g.city} (${g.borough || '—'})</div>
@@ -2218,12 +2342,13 @@
       const giverBoroughs = [...new Set(state.jobGivers.map(g => g.borough).filter(Boolean))];
       const rows = state.jobGivers.filter(g =>
         (state.giverFilter === 'all' || g.status === state.giverFilter) &&
+        (state.giverTypeFilter === 'all' || (g.giverType || 'Company') === state.giverTypeFilter) &&
         (state.giverBoroughFilter === 'all' || g.borough === state.giverBoroughFilter) &&
         normMatch(g.postcode, state.giverPostcodeFilter) &&
         normMatch(g.phone, state.giverPhoneFilter) &&
         (!state.giverSearch || normMatch(g.company, state.giverSearch) || normMatch(g.contact, state.giverSearch) || normMatch(g.city, state.giverSearch) || normMatch(g.borough, state.giverSearch) || normMatch(g.postcode, state.giverSearch) || normMatch(g.phone, state.giverSearch))
       );
-      const hasGiverFilters = state.giverFilter !== 'all' || state.giverBoroughFilter !== 'all' || state.giverPostcodeFilter || state.giverPhoneFilter || state.giverSearch;
+      const hasGiverFilters = state.giverFilter !== 'all' || state.giverTypeFilter !== 'all' || state.giverBoroughFilter !== 'all' || state.giverPostcodeFilter || state.giverPhoneFilter || state.giverSearch;
 
       return `
         <div class="space-y-4">
@@ -2236,6 +2361,12 @@
                     state.giverFilter === f ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
                   }">${f === 'all' ? 'All' : f}</button>
                 `).join('')}
+                <span class="mx-1 text-[var(--border)]">|</span>
+                ${['all', 'Company', 'Individual'].map(tp => `
+                  <button data-giver-type-filter="${tp}" class="giver-type-filter-btn px-3 py-1.5 rounded-[10px] border text-xs font-medium ${
+                    state.giverTypeFilter === tp ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
+                  }">${tp === 'all' ? 'All Types' : tp}</button>
+                `).join('')}
               </div>
               <button id="open-create-giver-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] text-xs font-medium hover:opacity-95 transition shrink-0">
                 + New Job Giver
@@ -2247,10 +2378,10 @@
                 <option value="all">All Boroughs / Councils</option>
                 ${giverBoroughs.map(b => `<option value="${b}" ${state.giverBoroughFilter === b ? 'selected' : ''}>${b}</option>`).join('')}
               </select>
-              <input id="giver-postcode-filter" type="text" value="${state.giverPostcodeFilter}" placeholder="Filter UK Postcode (e.g. EC2A, M17)..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono" />
+              <input id="giver-postcode-filter" type="text" value="${state.giverPostcodeFilter}" placeholder="Filter UK Postcode (e.g. EC2A, SW7)..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono" />
               <input id="giver-phone-filter" type="text" value="${state.giverPhoneFilter}" placeholder="Filter Phone (+44...)" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
               <div class="flex items-center gap-2">
-                <input id="giver-search-input" type="text" value="${state.giverSearch}" placeholder="Search business, city, council, postcode..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-0" />
+                <input id="giver-search-input" type="text" value="${state.giverSearch}" placeholder="Search name, city, council, postcode..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-0" />
                 ${hasGiverFilters ? `<button id="giver-clear-filters" type="button" class="boardui-btn-secondary px-2.5 py-2 rounded-[10px] shrink-0">Reset</button>` : ''}
               </div>
             </div>
@@ -2260,7 +2391,8 @@
                 <thead>
                   <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                     <th class="py-2.5 pr-4 font-medium">ID</th>
-                    <th class="py-2.5 pr-4 font-medium">Business</th>
+                    <th class="py-2.5 pr-4 font-medium">Business / Individual</th>
+                    <th class="py-2.5 pr-4 font-medium">Type</th>
                     <th class="py-2.5 pr-4 font-medium">Primary Contact</th>
                     <th class="py-2.5 pr-4 font-medium">Phone</th>
                     <th class="py-2.5 pr-4 font-medium">City</th>
@@ -2273,10 +2405,13 @@
                   </tr>
                 </thead>
                 <tbody>
-                  ${rows.length ? rows.map(g => `
+                  ${rows.length ? rows.map(g => {
+                    const gType = g.giverType || 'Company';
+                    return `
                     <tr class="giver-row border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60 cursor-pointer" data-giver-id="${g.id}">
                       <td class="py-3 pr-4 font-mono">${g.id}</td>
                       <td class="py-3 pr-4 font-medium text-[var(--link)]">${g.company}</td>
+                      <td class="py-3 pr-4"><span class="bui-chip ${gType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${gType}</span></td>
                       <td class="py-3 pr-4">${g.contact}</td>
                       <td class="py-3 pr-4 tabular-nums text-[var(--muted-foreground)]">${g.phone}</td>
                       <td class="py-3 pr-4 text-[var(--muted-foreground)]">${g.city}</td>
@@ -2289,11 +2424,12 @@
                         <button data-open-giver="${g.id}" class="open-giver-btn px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Details</button>
                       </td>
                     </tr>
-                  `).join('') : `<tr><td colspan="11" class="py-6 text-center text-[var(--muted-foreground)]">No Job Givers match the current filters.</td></tr>`}
+                  `;
+                  }).join('') : `<tr><td colspan="12" class="py-6 text-center text-[var(--muted-foreground)]">No Job Givers match the current filters.</td></tr>`}
                 </tbody>
               </table>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">Tip: Click any row or <strong>Details</strong> to view business profile, jobs, and notes.</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Tip: Job Givers can be either <strong>Company</strong> accounts or <strong>Individual</strong> hirers. Click any row or <strong>Details</strong> to inspect profile, jobs, and postcode.</div>
           </div>
         </div>
       `;
@@ -2729,6 +2865,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <h2 class="text-base font-semibold">${job.title}</h2>
                   <span class="font-mono text-xs text-[var(--muted-foreground)]">${job.id}</span>
+                  <span class="bui-chip ${(job.creatorType || 'Company') === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${job.creatorType || 'Company'} Job</span>
                   ${statusBadge(job.status)}
                 </div>
                 <div class="text-xs text-[var(--muted-foreground)]">${job.date} · ${job.shift} · ${job.site}</div>
@@ -2771,11 +2908,11 @@
                 <h3 class="text-sm font-semibold">Job Specification &amp; Site Details</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2">
-                    <div class="text-[var(--muted-foreground)]">Site Address, City &amp; Borough / Council</div>
-                    <div class="font-medium mt-0.5">${job.site}${job.city || job.borough ? ` · <span class="text-[var(--muted-foreground)]">${job.city || '—'} · ${job.borough || '—'}</span>` : ''}</div>
+                    <div class="text-[var(--muted-foreground)]">Site Address, City, Borough / Council &amp; Job Location UK Postcode</div>
+                    <div class="font-medium mt-0.5">${job.site} · <span class="text-[var(--muted-foreground)]">${job.city || '—'} · ${job.borough || '—'}</span> · <span class="font-mono font-semibold text-[var(--foreground)]">${job.postcode || '—'}</span></div>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
-                    <div class="text-[var(--muted-foreground)]">Job Giver</div>
+                    <div class="text-[var(--muted-foreground)]">Job Giver (${job.creatorType || 'Company'})</div>
                     <button data-jump-giver="${job.giver}" class="jump-giver-link font-medium mt-0.5 text-[var(--link)] hover:underline text-left">${job.giver} (${job.giverContact}) →</button>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
@@ -2904,7 +3041,134 @@
       `;
     }
 
+    function renderCreateJob() {
+      const isInd = state.newJobCreatorType === 'Individual';
+      return `
+        <form id="create-job-form" class="space-y-4">
+          <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button id="cancel-create-job" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">
+                ← Back to Jobs
+              </button>
+              <div>
+                <h2 class="text-sm font-semibold">Create New Job (${isInd ? 'Individual Person' : 'Company / Business'})</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Choose Company or Individual creator and specify mandatory Job Location UK Postcode</p>
+              </div>
+            </div>
+            <button type="submit" class="boardui-btn-primary px-4 py-2 rounded-[10px] text-xs font-medium hover:opacity-95 transition">Publish Job</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+            <div class="lg:col-span-8 space-y-4">
+              <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+                <h3 class="text-sm font-semibold">1. Are you owning a Company or an Individual Person?</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${[
+                    { value: 'Company', title: 'Company / Business', desc: 'Posting a shift for a registered UK company or commercial site' },
+                    { value: 'Individual', title: 'Individual Person', desc: 'Posting a private/personal job — exact UK Postcode of the job location is mandatory' }
+                  ].map(opt => {
+                    const active = state.newJobCreatorType === opt.value;
+                    return `
+                      <button type="button" data-job-creator-type="${opt.value}" class="new-job-creator-card text-left p-3 rounded-xl border transition ${
+                        active ? 'bui-selected-card' : 'border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)]'
+                      }">
+                        <div class="flex items-center justify-between">
+                          <span class="font-semibold">${opt.title}</span>
+                          <span class="w-4 h-4 rounded-full border flex items-center justify-center ${active ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)]'}">
+                            ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+                          </span>
+                        </div>
+                        <div class="text-[var(--muted-foreground)] mt-1">${opt.desc}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
+                <h3 class="text-sm font-semibold">2. Job &amp; Location Details (${isInd ? 'Individual Job Location Postcode Required' : 'Commercial Site &amp; Postcode'})</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Job Title *</label>
+                    <input id="new-job-title" required type="text" placeholder="${isInd ? 'e.g., Home Deep Clean / Private Party Security' : 'e.g., Night Gate Security — Trafford Park'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">${isInd ? 'Your Full Name (Individual Hirer) *' : 'Company / Business Name *'}</label>
+                    <input id="new-job-giver" required type="text" placeholder="${isInd ? 'e.g., Oliver Bennett (Individual)' : 'e.g., Apex Security Ltd'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">${isInd ? 'Contact Phone / Name *' : 'Site Duty Contact *'}</label>
+                    <input id="new-job-contact" required type="text" placeholder="${isInd ? 'e.g., Oliver Bennett (+44 7700 900745)' : 'e.g., Hannah Clarke'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Job Date *</label>
+                    <input id="new-job-date" required type="date" value="2026-11-28" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[var(--muted-foreground)] mb-1">Job Location Street Address *</label>
+                    <input id="new-job-site" required type="text" placeholder="${isInd ? 'e.g., 14 Queen\'s Gate Gardens, Kensington' : 'e.g., Trafford Park Distribution Hub, Unit 4'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                    <div>
+                      <label class="block text-[var(--muted-foreground)] mb-1">Job Location UK Postcode * <span class="text-[var(--warning)]">(Important)</span></label>
+                      <input id="new-job-postcode" required type="text" placeholder="e.g., SW7 2AZ" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)] font-mono uppercase" />
+                    </div>
+                    <div>
+                      <label class="block text-[var(--muted-foreground)] mb-1">UK City / Town *</label>
+                      <input id="new-job-city" required type="text" placeholder="e.g., London" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)]" />
+                    </div>
+                    <div>
+                      <label class="block text-[var(--muted-foreground)] mb-1">UK Borough / Council *</label>
+                      <input id="new-job-borough" required type="text" placeholder="e.g., Kensington & Chelsea" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)]" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Shift Hours *</label>
+                    <input id="new-job-shift" required type="text" value="18:00–23:00" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Rate (£ GBP) *</label>
+                    <input id="new-job-rate" required type="number" min="20" value="160" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[var(--muted-foreground)] mb-1">Job Description *</label>
+                    <textarea id="new-job-desc" rows="2" required placeholder="Describe duties, arrival instructions, or access details..." class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3 h-fit">
+              <h3 class="text-sm font-semibold">Dispatch &amp; Booking Settings</h3>
+              <div>
+                <label class="block text-[var(--muted-foreground)] mb-1">Booking Method</label>
+                <select id="new-job-booking" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                  <option value="Apply & Approve">Apply &amp; Approve</option>
+                  <option value="Instant Accept">Instant Accept</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[var(--muted-foreground)] mb-1">Workers Required</label>
+                <input id="new-job-people" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+              </div>
+              <div>
+                <label class="block text-[var(--muted-foreground)] mb-1">Assigned Controller</label>
+                <select id="new-job-controller" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                  <option value="Liam Walsh">Liam Walsh (London &amp; South)</option>
+                  <option value="Sophie Turner">Sophie Turner (North &amp; Midlands)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
+                ${isInd ? 'For Individual person jobs, UK Postcode allows nearby verified Job Takers in that Borough / Council to accept and check in accurately.' : 'Linked to Company site registry & UK KYB profile.'}
+              </div>
+            </div>
+          </div>
+        </form>
+      `;
+    }
+
     function renderJobs() {
+      if (state.creatingJob) return renderCreateJob();
       if (state.selectedJobId) {
         const selected = state.jobs.find(j => j.id === state.selectedJobId);
         if (selected) return renderJobDetails(selected);
@@ -2913,11 +3177,13 @@
       const jobBoroughs = [...new Set(state.jobs.map(j => j.borough).filter(Boolean))];
       const filtered = state.jobs.filter(j =>
         (state.jobFilter === 'all' || j.status === state.jobFilter) &&
+        (state.jobTypeFilter === 'all' || (j.creatorType || 'Company') === state.jobTypeFilter) &&
         (state.jobBoroughFilter === 'all' || j.borough === state.jobBoroughFilter) &&
-        (!state.jobSearch || j.title.toLowerCase().includes(state.jobSearch) || j.giver.toLowerCase().includes(state.jobSearch) || j.taker.toLowerCase().includes(state.jobSearch) || j.site.toLowerCase().includes(state.jobSearch) || (j.city || '').toLowerCase().includes(state.jobSearch) || (j.borough || '').toLowerCase().includes(state.jobSearch))
+        normMatch(j.postcode || j.site, state.jobPostcodeFilter) &&
+        (!state.jobSearch || normMatch(j.title, state.jobSearch) || normMatch(j.giver, state.jobSearch) || normMatch(j.taker, state.jobSearch) || normMatch(j.site, state.jobSearch) || normMatch(j.city, state.jobSearch) || normMatch(j.borough, state.jobSearch) || normMatch(j.postcode, state.jobSearch))
       );
       return `
-        <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               ${['all', 'Active', 'Assigned', 'Open', 'Completed', 'Cancelled'].map(s => `
@@ -2925,14 +3191,24 @@
                   state.jobFilter === s ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
                 }">${s === 'all' ? 'All Jobs' : s}</button>
               `).join('')}
+              <span class="mx-1 text-[var(--border)]">|</span>
+              ${['all', 'Company', 'Individual'].map(tp => `
+                <button data-job-type-filter="${tp}" class="job-type-filter-btn px-3 py-1.5 rounded-[10px] border text-xs font-medium ${
+                  state.jobTypeFilter === tp ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
+                }">${tp === 'all' ? 'All Creators' : tp}</button>
+              `).join('')}
             </div>
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <select id="job-borough-select" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] text-xs">
-                <option value="all">All Boroughs / Councils</option>
-                ${jobBoroughs.map(b => `<option value="${b}" ${state.jobBoroughFilter === b ? 'selected' : ''}>${b}</option>`).join('')}
-              </select>
-              <input id="job-search-input" type="text" value="${state.jobSearch}" placeholder="Search job, city, council, giver..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] text-xs flex-1 sm:w-60" />
-            </div>
+            <button id="open-create-job-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] text-xs font-medium hover:opacity-95 transition shrink-0">
+              + Create Job
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-2 border-t border-[var(--border)]">
+            <select id="job-borough-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+              <option value="all">All Boroughs / Councils</option>
+              ${jobBoroughs.map(b => `<option value="${b}" ${state.jobBoroughFilter === b ? 'selected' : ''}>${b}</option>`).join('')}
+            </select>
+            <input id="job-postcode-filter" type="text" value="${state.jobPostcodeFilter}" placeholder="Filter UK Postcode (e.g. SW7 2AZ, M17)..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono" />
+            <input id="job-search-input" type="text" value="${state.jobSearch}" placeholder="Search job, city, council, postcode, giver..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -2940,8 +3216,8 @@
                 <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                   <th class="py-2.5 pr-4 font-medium">Job ID</th>
                   <th class="py-2.5 pr-4 font-medium">Title &amp; Site</th>
-                  <th class="py-2.5 pr-4 font-medium">City · Borough / Council</th>
-                  <th class="py-2.5 pr-4 font-medium">Job Giver</th>
+                  <th class="py-2.5 pr-4 font-medium">City · Council · UK Postcode</th>
+                  <th class="py-2.5 pr-4 font-medium">Job Giver (Type)</th>
                   <th class="py-2.5 pr-4 font-medium">Job Taker</th>
                   <th class="py-2.5 pr-4 font-medium">Controller</th>
                   <th class="py-2.5 pr-4 font-medium">Arrival / Control</th>
@@ -2951,12 +3227,14 @@
                 </tr>
               </thead>
               <tbody>
-                ${filtered.map(j => `
+                ${filtered.map(j => {
+                  const cType = j.creatorType || 'Company';
+                  return `
                   <tr class="border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60 cursor-pointer job-row" data-job-id="${j.id}">
                     <td class="py-3 pr-4 font-mono">${j.id}</td>
                     <td class="py-3 pr-4"><div class="font-medium text-[var(--link)]">${j.title}</div><div class="text-[var(--muted-foreground)]">${j.site.split(',')[0]} · ${j.date} ${j.shift}</div></td>
-                    <td class="py-3 pr-4"><div>${j.city || '—'}</div><div class="text-[var(--muted-foreground)]">${j.borough || '—'}</div></td>
-                    <td class="py-3 pr-4">${j.giver}</td>
+                    <td class="py-3 pr-4"><div>${j.city || '—'} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></div><div class="text-[var(--muted-foreground)]">${j.borough || '—'}</div></td>
+                    <td class="py-3 pr-4"><div>${j.giver}</div><span class="bui-chip mt-0.5 ${cType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${cType}</span></td>
                     <td class="py-3 pr-4">${j.taker}</td>
                     <td class="py-3 pr-4">${j.controller}</td>
                     <td class="py-3 pr-4 text-[var(--muted-foreground)]">${j.arrival}</td>
@@ -2966,7 +3244,8 @@
                       <button data-open-job="${j.id}" class="open-job-btn px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Details</button>
                     </td>
                   </tr>
-                `).join('')}
+                `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -3239,12 +3518,21 @@
           renderAll();
         };
       });
+      document.querySelectorAll('.reg-giver-type-card').forEach(btn => {
+        btn.onclick = () => {
+          state.newRegGiverType = btn.dataset.regGiverType;
+          renderAll();
+        };
+      });
       const createRegForm = document.getElementById('create-reg-form');
       if (createRegForm) {
         createRegForm.onsubmit = (e) => {
           e.preventDefault();
           const rRole = state.newRegRole === 'Job Taker' ? 'Job Taker' : 'Job Giver';
           const isGiver = rRole === 'Job Giver';
+          const giverType = isGiver ? (state.newRegGiverType === 'Individual' ? 'Individual' : 'Company') : undefined;
+          const isCompanyGiver = isGiver && giverType === 'Company';
+          const isIndividualGiver = isGiver && giverType === 'Individual';
           const name = document.getElementById('new-reg-name').value.trim();
           const email = document.getElementById('new-reg-email').value.trim();
           const phone = document.getElementById('new-reg-phone').value.trim();
@@ -3252,17 +3540,17 @@
           const city = document.getElementById('new-reg-city').value.trim();
           const borough = document.getElementById('new-reg-borough').value.trim();
           const postcode = document.getElementById('new-reg-postcode').value.trim();
-          const trade = document.getElementById('new-reg-trade').value.trim() || rRole;
-          const ref = (document.getElementById('new-reg-ref')?.value || '').trim() || 'Pending';
+          const trade = (document.getElementById('new-reg-trade')?.value || '').trim() || (isIndividualGiver ? 'Private Hirer' : rRole);
+          const ref = (document.getElementById('new-reg-ref')?.value || '').trim() || (isIndividualGiver ? 'Individual KYC' : 'Pending');
           const status = document.getElementById('new-reg-status').value;
           const controller = document.getElementById('new-reg-controller').value;
           const noteText = document.getElementById('new-reg-note').value.trim();
 
-          const entityType = isGiver ? (document.getElementById('new-reg-entity')?.value || 'Limited Company (Ltd)') : undefined;
-          const tradingName = isGiver ? (document.getElementById('new-reg-trading')?.value.trim() || name) : undefined;
-          const contact = isGiver ? (document.getElementById('new-reg-contact')?.value.trim() || name) : name;
-          const contactRole = isGiver ? (document.getElementById('new-reg-contact-role')?.value.trim() || 'Authorised Contact') : undefined;
-          const vatNo = isGiver ? (document.getElementById('new-reg-vat')?.value.trim() || 'Not VAT registered') : undefined;
+          const entityType = isCompanyGiver ? (document.getElementById('new-reg-entity')?.value || 'Limited Company (Ltd)') : (isIndividualGiver ? 'Individual Person' : undefined);
+          const tradingName = isCompanyGiver ? (document.getElementById('new-reg-trading')?.value.trim() || name) : (isIndividualGiver ? 'Private Hirer' : undefined);
+          const contact = isCompanyGiver ? (document.getElementById('new-reg-contact')?.value.trim() || name) : name;
+          const contactRole = isCompanyGiver ? (document.getElementById('new-reg-contact-role')?.value.trim() || 'Authorised Contact') : (isIndividualGiver ? 'Private Hirer' : undefined);
+          const vatNo = isCompanyGiver ? (document.getElementById('new-reg-vat')?.value.trim() || 'Not VAT registered') : (isIndividualGiver ? 'N/A (Private Individual)' : undefined);
 
           const dob = !isGiver ? (document.getElementById('new-reg-dob')?.value || '1994-01-01') : undefined;
           const emergencyName = !isGiver ? (document.getElementById('new-reg-emg-name')?.value.trim() || '—') : undefined;
@@ -3287,6 +3575,7 @@
           const newReg = {
             id: newId,
             name,
+            giverType,
             tradingName,
             entityType,
             role: rRole,
@@ -3334,11 +3623,12 @@
 
           state.registrations.unshift(newReg);
           if (isGiver) {
+            const displayName = isIndividualGiver ? `${name} (Individual)` : name;
             state.jobGivers.unshift({
-              id: `JG-${201 + state.jobGivers.length}`, company: name, tradingName, entityType, contact, contactRole, email, phone,
-              address, city, borough, postcode, sector: trade, regNo: ref, vatNo, insuranceStatus: doc1 ? 'Verified' : 'Pending Check',
+              id: `JG-${201 + state.jobGivers.length}`, giverType, company: displayName, tradingName, entityType, contact, contactRole, email, phone,
+              address, city, borough, postcode, sector: trade, regNo: ref, vatNo, insuranceStatus: isIndividualGiver ? 'Personal Hirer Verified' : (doc1 ? 'Verified' : 'Pending Check'),
               controller, activeJobs: 0, totalJobs: 0, sites: 1, status: isApproved ? 'Active' : 'Paused', joined: '2026-11-26',
-              notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Onboarded via ${newId}.` }]
+              notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Onboarded ${giverType} Job Giver via ${newId}.` }]
             });
           } else {
             const docsStatus = isApproved ? 'Verified' : 'Pending Controller Check';
@@ -3500,6 +3790,12 @@
       document.querySelectorAll('.giver-filter-btn').forEach(btn => {
         btn.onclick = () => { state.giverFilter = btn.dataset.giverFilter; renderAll(); };
       });
+      document.querySelectorAll('.giver-type-filter-btn').forEach(btn => {
+        btn.onclick = () => { state.giverTypeFilter = btn.dataset.giverTypeFilter; renderAll(); };
+      });
+      document.querySelectorAll('.giver-account-type-card').forEach(btn => {
+        btn.onclick = () => { state.newGiverAccountType = btn.dataset.giverAccountType; renderAll(); };
+      });
       document.querySelectorAll('.giver-borough-btn').forEach(btn => {
         btn.onclick = () => { state.giverBoroughFilter = btn.dataset.borough; renderAll(); };
       });
@@ -3512,7 +3808,7 @@
       const giverSearch = document.getElementById('giver-search-input');
       if (giverSearch) giverSearch.oninput = e => { state.giverSearch = e.target.value.toLowerCase(); renderAll(); };
       const giverClear = document.getElementById('giver-clear-filters');
-      if (giverClear) giverClear.onclick = () => { state.giverFilter = 'all'; state.giverBoroughFilter = 'all'; state.giverPostcodeFilter = ''; state.giverPhoneFilter = ''; state.giverSearch = ''; renderAll(); };
+      if (giverClear) giverClear.onclick = () => { state.giverFilter = 'all'; state.giverTypeFilter = 'all'; state.giverBoroughFilter = 'all'; state.giverPostcodeFilter = ''; state.giverPhoneFilter = ''; state.giverSearch = ''; renderAll(); };
       const openCreateGiver = document.getElementById('open-create-giver-btn');
       if (openCreateGiver) openCreateGiver.onclick = () => { state.creatingJobGiver = true; state.selectedJobGiverId = null; renderAll(); };
       const cancelCreateGiver = document.getElementById('cancel-create-giver');
@@ -3521,20 +3817,23 @@
       if (createGiverForm) {
         createGiverForm.onsubmit = (e) => {
           e.preventDefault();
-          const company = document.getElementById('new-giver-company').value.trim();
-          const entityType = document.getElementById('new-giver-entity').value;
-          const tradingName = document.getElementById('new-giver-trading').value.trim() || company;
-          const contact = document.getElementById('new-giver-contact').value.trim();
-          const contactRole = document.getElementById('new-giver-role').value.trim();
+          const isInd = state.newGiverAccountType === 'Individual';
+          const giverType = isInd ? 'Individual' : 'Company';
+          const rawName = document.getElementById('new-giver-company').value.trim();
+          const company = isInd ? `${rawName} (Individual)` : rawName;
+          const entityType = isInd ? 'Individual Person' : (document.getElementById('new-giver-entity')?.value || 'Limited Company (Ltd)');
+          const tradingName = isInd ? 'Private Hirer' : ((document.getElementById('new-giver-trading')?.value || '').trim() || rawName);
+          const contact = isInd ? rawName : document.getElementById('new-giver-contact').value.trim();
+          const contactRole = isInd ? 'Private Hirer' : document.getElementById('new-giver-role').value.trim();
           const email = document.getElementById('new-giver-email').value.trim();
           const phone = document.getElementById('new-giver-phone').value.trim();
           const address = document.getElementById('new-giver-address').value.trim();
           const city = document.getElementById('new-giver-city').value.trim();
           const borough = document.getElementById('new-giver-borough').value.trim();
-          const postcode = document.getElementById('new-giver-postcode').value.trim();
+          const postcode = document.getElementById('new-giver-postcode').value.trim().toUpperCase();
           const sector = document.getElementById('new-giver-sector').value.trim();
-          const regNo = document.getElementById('new-giver-regno').value.trim();
-          const vatNo = document.getElementById('new-giver-vat').value.trim() || 'Not VAT registered';
+          const regNo = isInd ? 'Individual KYC Verified' : (document.getElementById('new-giver-regno')?.value.trim() || 'Pending');
+          const vatNo = isInd ? 'N/A (Private Individual)' : ((document.getElementById('new-giver-vat')?.value || '').trim() || 'Not VAT registered');
           const insuranceStatus = document.getElementById('new-giver-insurance').value;
           const status = document.getElementById('new-giver-status').value;
           const controller = document.getElementById('new-giver-controller').value;
@@ -3542,9 +3841,9 @@
 
           const newId = `JG-${201 + state.jobGivers.length}`;
           state.jobGivers.unshift({
-            id: newId, company, tradingName, entityType, contact, contactRole, email, phone, address, city, borough, postcode, sector, regNo, vatNo, insuranceStatus, controller,
+            id: newId, giverType, company, tradingName, entityType, contact, contactRole, email, phone, address, city, borough, postcode, sector, regNo, vatNo, insuranceStatus, controller,
             activeJobs: 0, totalJobs: 0, sites: 1, status, joined: '2026-11-26',
-            notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Job Giver UK KYB created (${status}).` }]
+            notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `${giverType} Job Giver created (${status}).` }]
           });
           state.accessUsers.unshift({ name: contact, email, role: 'Job Giver', scope: company, status });
           state.creatingJobGiver = false;
@@ -3717,10 +4016,57 @@
       document.querySelectorAll('.job-filter-btn').forEach(btn => {
         btn.onclick = () => { state.jobFilter = btn.dataset.jobFilter; renderAll(); };
       });
+      document.querySelectorAll('.job-type-filter-btn').forEach(btn => {
+        btn.onclick = () => { state.jobTypeFilter = btn.dataset.jobTypeFilter; renderAll(); };
+      });
       const jobBoroughSelect = document.getElementById('job-borough-select');
       if (jobBoroughSelect) jobBoroughSelect.onchange = e => { state.jobBoroughFilter = e.target.value; renderAll(); };
+      const jobPostcode = document.getElementById('job-postcode-filter');
+      if (jobPostcode) jobPostcode.oninput = e => { state.jobPostcodeFilter = e.target.value; renderAll(); };
       const jobSearch = document.getElementById('job-search-input');
       if (jobSearch) jobSearch.oninput = e => { state.jobSearch = e.target.value.toLowerCase(); renderAll(); };
+      const openCreateJob = document.getElementById('open-create-job-btn');
+      if (openCreateJob) openCreateJob.onclick = () => { state.creatingJob = true; state.selectedJobId = null; renderAll(); };
+      const cancelCreateJob = document.getElementById('cancel-create-job');
+      if (cancelCreateJob) cancelCreateJob.onclick = () => { state.creatingJob = false; renderAll(); };
+      document.querySelectorAll('.new-job-creator-card').forEach(btn => {
+        btn.onclick = () => { state.newJobCreatorType = btn.dataset.jobCreatorType; renderAll(); };
+      });
+      const createJobForm = document.getElementById('create-job-form');
+      if (createJobForm) {
+        createJobForm.onsubmit = (e) => {
+          e.preventDefault();
+          const creatorType = state.newJobCreatorType === 'Individual' ? 'Individual' : 'Company';
+          const title = document.getElementById('new-job-title').value.trim();
+          const giver = document.getElementById('new-job-giver').value.trim();
+          const giverContact = document.getElementById('new-job-contact').value.trim();
+          const date = document.getElementById('new-job-date').value;
+          const siteRaw = document.getElementById('new-job-site').value.trim();
+          const postcode = document.getElementById('new-job-postcode').value.trim().toUpperCase();
+          const city = document.getElementById('new-job-city').value.trim();
+          const borough = document.getElementById('new-job-borough').value.trim();
+          const shift = document.getElementById('new-job-shift').value.trim();
+          const rateGbp = Number(document.getElementById('new-job-rate').value) || 120;
+          const description = document.getElementById('new-job-desc').value.trim();
+          const bookingMethod = document.getElementById('new-job-booking').value;
+          const peopleRequired = Number(document.getElementById('new-job-people').value) || 1;
+          const controller = document.getElementById('new-job-controller').value;
+          const newId = `JOB-${8823 + state.jobs.length - 6}`;
+          state.jobs.unshift({
+            id: newId, title, giver, giverContact, creatorType, taker: 'Unassigned', takerDocs: 'N/A', controller,
+            site: `${siteRaw}, ${city} ${postcode}`, city, borough, postcode, date, shift, peopleRequired, bookingMethod,
+            bookingStatus: 'Open (0 Applicants)', status: 'Open', arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending',
+            arrivalMethod: 'In-app Arrival + Photo', description, requirements: 'Verified ID & site briefing required.',
+            contactInstructions: `Contact ${giverContact} at location postcode ${postcode}.`, rateGbp, invoiceRef: 'Unbilled',
+            giverPhotos: 0, takerPhotos: 0, photos: [], calls: [], decisions: [],
+            timeline: [{ actor: `${giver} (${creatorType})`, time: 'Just now', event: `Job created for postcode ${postcode} (${borough})` }]
+          });
+          state.creatingJob = false;
+          state.selectedJobId = newId;
+          showToast(`Published ${newId} (${creatorType} · ${postcode})`);
+          renderAll();
+        };
+      }
       document.querySelectorAll('.job-row').forEach(row => {
         row.onclick = () => { state.selectedJobId = row.dataset.jobId; renderAll(); };
       });
@@ -3878,7 +4224,8 @@
       const activeTaker = state.activeTab === 'job-takers' && !isCreatingTaker && state.selectedJobTakerId
         ? state.jobTakers.find(t => t.id === state.selectedJobTakerId)
         : null;
-      const activeJob = state.activeTab === 'jobs' && state.selectedJobId
+      const isCreatingJob = state.activeTab === 'jobs' && state.creatingJob;
+      const activeJob = state.activeTab === 'jobs' && !isCreatingJob && state.selectedJobId
         ? state.jobs.find(j => j.id === state.selectedJobId)
         : null;
 
@@ -3910,6 +4257,10 @@
         pageTitle = `${activeTaker.name} (${activeTaker.id})`;
         pageSub = `${activeTaker.trade} · ${activeTaker.city}`;
         bcText = `Job Takers / ${activeTaker.id}`;
+      } else if (isCreatingJob) {
+        pageTitle = 'Create New Job';
+        pageSub = 'Company or Individual Person job posting with mandatory UK Postcode';
+        bcText = 'Jobs Overview / Create Job';
       } else if (activeJob) {
         pageTitle = `${activeJob.title} (${activeJob.id})`;
         pageSub = `${activeJob.giver} · ${activeJob.date} ${activeJob.shift}`;
