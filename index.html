@@ -1051,6 +1051,29 @@
 
     function gbp(n) { return '£' + Number(n).toLocaleString('en-GB'); }
 
+    function getShiftBreakInfo(shiftStr, explicitHours) {
+      let hours = typeof explicitHours === 'number' ? explicitHours : 0;
+      if (!hours && shiftStr) {
+        const m = String(shiftStr).match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+        if (m) {
+          let startMin = Number(m[1]) * 60 + Number(m[2]);
+          let endMin = Number(m[3]) * 60 + Number(m[4]);
+          if (endMin <= startMin) endMin += 24 * 60;
+          hours = Math.round(((endMin - startMin) / 60) * 10) / 10;
+        }
+      }
+      const hoursLabel = hours ? `${hours}h` : '—';
+      const requiresBreak = hours > 6;
+      const minBreakMinutes = requiresBreak ? 20 : 0;
+      const badgeHtml = requiresBreak
+        ? `<span class="bui-chip bui-chip-amber">Min 20m Break (&gt;6h)</span>`
+        : `<span class="bui-chip bui-chip-neutral">Under/At 6h (No &gt;6h break)</span>`;
+      const shortText = requiresBreak
+        ? `${hoursLabel} · Min 20-min break`
+        : `${hoursLabel} · No statutory >6h break req.`;
+      return { hours, hoursLabel, requiresBreak, minBreakMinutes, badgeHtml, shortText };
+    }
+
     function statusBadge(status) {
       const s = status.toLowerCase();
       let cls = 'bui-chip-neutral';
@@ -2657,18 +2680,22 @@
                 </div>
                 ${(t.workHistory && t.workHistory.length) ? `
                   <div class="space-y-2 text-xs">
-                    ${t.workHistory.map(h => `
+                    ${t.workHistory.map(h => {
+                      const hBrk = getShiftBreakInfo(null, h.hours);
+                      return `
                       <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
                         <div>
                           <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
                           <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
+                          <div class="mt-1">${hBrk.badgeHtml}</div>
                         </div>
                         <div class="text-right shrink-0">
                           <div class="font-semibold tabular-nums">${gbp(h.earningsGbp)}</div>
                           <div class="mt-0.5">${statusBadge(h.status)}</div>
                         </div>
                       </div>
-                    `).join('')}
+                    `;
+                    }).join('')}
                   </div>
                 ` : '<div class="text-xs text-[var(--muted-foreground)]">No completed shift history yet.</div>'}
               </div>
@@ -2936,6 +2963,7 @@
     }
 
     function renderJobDetails(job) {
+      const brk = getShiftBreakInfo(job.shift);
       return `
         <div class="space-y-4">
           <!-- Top Bar -->
@@ -3011,6 +3039,13 @@
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
                     <div class="text-[var(--muted-foreground)]">Staff Required</div>
                     <div class="font-medium mt-0.5 tabular-nums">${job.peopleRequired} person(s)</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[var(--muted-foreground)]">Shift Duration &amp; Statutory Rest Break (&gt;6h Rule)</div>
+                      <div class="font-medium mt-0.5">${job.shift} (${brk.hoursLabel}) · ${brk.requiresBreak ? 'At least <strong>20-minute uninterrupted break</strong> required (shift is over 6 hours)' : 'Under/at 6 hours — optional rest break'}</div>
+                    </div>
+                    ${brk.badgeHtml}
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2">
                     <div class="text-[var(--muted-foreground)]">Description</div>
@@ -3208,6 +3243,7 @@
                   <div>
                     <label class="block text-[var(--muted-foreground)] mb-1">Shift Hours *</label>
                     <input id="new-job-shift" required type="text" value="18:00–23:00" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                    <div class="text-[11px] text-[var(--muted-foreground)] mt-1">UK Break Rule: shifts over 6 hours automatically show a <strong>Min 20-min break</strong>.</div>
                   </div>
                   <div>
                     <label class="block text-[var(--muted-foreground)] mb-1">Rate (£ GBP) *</label>
@@ -3312,10 +3348,15 @@
               <tbody>
                 ${filtered.map(j => {
                   const cType = j.creatorType || 'Company';
+                  const brk = getShiftBreakInfo(j.shift);
                   return `
                   <tr class="border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60 cursor-pointer job-row" data-job-id="${j.id}">
                     <td class="py-3 pr-4 font-mono">${j.id}</td>
-                    <td class="py-3 pr-4"><div class="font-medium text-[var(--link)]">${j.title}</div><div class="text-[var(--muted-foreground)]">${j.site.split(',')[0]} · ${j.date} ${j.shift}</div></td>
+                    <td class="py-3 pr-4">
+                      <div class="font-medium text-[var(--link)]">${j.title}</div>
+                      <div class="text-[var(--muted-foreground)]">${j.site.split(',')[0]} · ${j.date} ${j.shift} (${brk.hoursLabel})</div>
+                      <div class="mt-1">${brk.badgeHtml}</div>
+                    </td>
                     <td class="py-3 pr-4"><div>${j.city || '—'} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></div><div class="text-[var(--muted-foreground)]">${j.borough || '—'}</div></td>
                     <td class="py-3 pr-4"><div>${j.giver}</div><span class="bui-chip mt-0.5 ${cType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${cType}</span></td>
                     <td class="py-3 pr-4">${j.taker}</td>
@@ -3590,16 +3631,19 @@
                       </tr>
                     </thead>
                     <tbody>
-                      ${giverJobs.length ? giverJobs.map(j => `
+                      ${giverJobs.length ? giverJobs.map(j => {
+                        const jBrk = getShiftBreakInfo(j.shift);
+                        return `
                         <tr class="border-b border-[var(--card-border)] last:border-b-0">
                           <td class="py-2.5 pr-4 font-mono">${j.id}</td>
-                          <td class="py-2.5 pr-4"><div class="font-medium">${j.title}</div><div class="text-[var(--muted-foreground)]">${j.date} · ${j.shift}</div></td>
+                          <td class="py-2.5 pr-4"><div class="font-medium">${j.title}</div><div class="text-[var(--muted-foreground)]">${j.date} · ${j.shift} (${jBrk.hoursLabel})</div><div class="mt-1">${jBrk.badgeHtml}</div></td>
                           <td class="py-2.5 pr-4">${j.borough || '—'} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></td>
                           <td class="py-2.5 pr-4">${j.taker}</td>
                           <td class="py-2.5 pr-4 tabular-nums font-semibold">${gbp(j.rateGbp)}</td>
                           <td class="py-2.5">${statusBadge(j.status)}</td>
                         </tr>
-                      `).join('') : `<tr><td colspan="6" class="py-4 text-[var(--muted-foreground)]">No recent shifts for this account yet. Click + Create Job above to post one.</td></tr>`}
+                      `;
+                      }).join('') : `<tr><td colspan="6" class="py-4 text-[var(--muted-foreground)]">No recent shifts for this account yet. Click + Create Job above to post one.</td></tr>`}
                     </tbody>
                   </table>
                 </div>
@@ -3632,36 +3676,44 @@
                     <input id="portal-job-search" type="text" value="${state.portalJobSearch}" placeholder="Filter UK postcode / council..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-48 font-mono" />
                   </div>
                   <div class="space-y-2">
-                    ${openJobs.map(j => `
+                    ${openJobs.map(j => {
+                      const oBrk = getShiftBreakInfo(j.shift);
+                      return `
                       <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div class="font-medium">${j.title} <span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span></div>
-                          <div class="text-[var(--muted-foreground)]">${j.city} · ${j.borough} · <span class="font-mono text-[var(--foreground)]">${j.postcode || '—'}</span> · ${j.date} ${j.shift}</div>
+                          <div class="text-[var(--muted-foreground)]">${j.city} · ${j.borough} · <span class="font-mono text-[var(--foreground)]">${j.postcode || '—'}</span> · ${j.date} ${j.shift} (${oBrk.hoursLabel})</div>
+                          <div class="mt-1">${oBrk.badgeHtml}</div>
                         </div>
                         <div class="flex items-center gap-2">
                           <span class="font-semibold tabular-nums">${gbp(j.rateGbp)}</span>
                           ${j.status === 'Open' ? `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Accept / Apply</button>` : statusBadge(j.status)}
                         </div>
                       </div>
-                    `).join('')}
+                    `;
+                    }).join('')}
                   </div>
                 </div>
 
                 <div class="space-y-2">
                   <div class="font-semibold text-sm">History of Jobs Worked &amp; Earnings</div>
                   <div class="space-y-2">
-                    ${(taker.workHistory || []).map(h => `
+                    ${(taker.workHistory || []).map(h => {
+                      const hBrk = getShiftBreakInfo(null, h.hours);
+                      return `
                       <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
                         <div>
                           <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
                           <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
+                          <div class="mt-1">${hBrk.badgeHtml}</div>
                         </div>
                         <div class="text-right">
                           <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
                           ${statusBadge(h.status)}
                         </div>
                       </div>
-                    `).join('')}
+                    `;
+                    }).join('')}
                   </div>
                 </div>
               </div>
