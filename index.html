@@ -1655,8 +1655,22 @@
                     <div class="font-medium mt-0.5 tabular-nums">${reg.phone}</div>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2">
-                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Job Giver' ? 'Registered Business Address, City &amp; Borough / Council' : 'Residential Address, City &amp; Borough / Council'}</div>
-                    <div class="font-medium mt-0.5">${reg.address ? `${reg.address}, ` : ''}${reg.city} · ${reg.borough || '—'} · ${reg.postcode}</div>
+                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Job Giver' ? 'Street Address' : 'Residential Street Address'}</div>
+                    <div class="font-medium mt-0.5">${reg.address || '—'}</div>
+                  </div>
+                  <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                      <div class="text-[var(--muted-foreground)]">UK City / Town</div>
+                      <div class="font-semibold mt-0.5">${reg.city || '—'}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                      <div class="text-[var(--muted-foreground)]">Borough / Council</div>
+                      <div class="font-semibold mt-0.5">${reg.borough || '—'}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                      <div class="text-[var(--muted-foreground)]">UK Postcode</div>
+                      <div class="font-semibold mt-0.5 font-mono">${reg.postcode || '—'}</div>
+                    </div>
                   </div>
                   ${reg.role === 'Job Giver' ? `
                     <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
@@ -2273,22 +2287,28 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
             <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Currently Active Jobs</div><div class="text-2xl font-semibold mt-1 tabular-nums">${g.activeJobs}</div></div>
             <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Total Published Jobs</div><div class="text-2xl font-semibold mt-1 tabular-nums">${g.totalJobs}</div></div>
             <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Registered Sites</div><div class="text-2xl font-semibold mt-1 tabular-nums">${g.sites}</div></div>
+            <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Borough / Council</div><div class="text-base font-semibold mt-1">${g.borough || '—'}</div><div class="text-[var(--muted-foreground)] mt-0.5">City: ${g.city} · <span class="font-mono text-[var(--foreground)]">${g.postcode}</span></div></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div class="lg:col-span-7 space-y-4">
               <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-                <h3 class="text-sm font-semibold">UK Business KYB &amp; Contact Profile</h3>
+                <h3 class="text-sm font-semibold">${(g.giverType || 'Company') === 'Individual' ? 'Individual Hirer KYC &amp; Location Profile' : 'UK Business KYB &amp; Contact Profile'}</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Legal Name &amp; Entity Type</div><div class="font-medium mt-0.5">${g.company} (${g.entityType || 'Ltd'})</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Authorised Contact</div><div class="font-medium mt-0.5">${g.contact}${g.contactRole ? ` · ${g.contactRole}` : ''}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Email</div><div class="font-medium mt-0.5 break-all">${g.email}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">UK Phone</div><div class="font-medium mt-0.5 tabular-nums">${g.phone}</div></div>
-                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2"><div class="text-[var(--muted-foreground)]">Registered UK Address, City &amp; Borough / Council</div><div class="font-medium mt-0.5">${g.address ? `${g.address}, ` : ''}${g.city} · ${g.borough || '—'} · ${g.postcode}</div></div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2"><div class="text-[var(--muted-foreground)]">Street Address</div><div class="font-medium mt-0.5">${g.address || '—'}</div></div>
+                  <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">City</div><div class="font-semibold mt-0.5">${g.city || '—'}</div></div>
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Borough / Council</div><div class="font-semibold mt-0.5">${g.borough || '—'}</div></div>
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">UK Postcode</div><div class="font-semibold mt-0.5 font-mono">${g.postcode || '—'}</div></div>
+                  </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Companies House &amp; UK VAT</div><div class="font-medium mt-0.5 font-mono">${g.regNo} · ${g.vatNo || 'Not VAT registered'}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Insurance &amp; Controller</div><div class="font-medium mt-0.5">${g.insuranceStatus || 'Verified'} · ${g.controller}</div></div>
                 </div>
@@ -2547,10 +2567,15 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
             <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Active Shifts</div><div class="text-2xl font-semibold mt-1 tabular-nums">${t.activeShifts}</div></div>
             <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Completed Shifts</div><div class="text-2xl font-semibold mt-1 tabular-nums">${t.completed}</div></div>
             <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Verification Status</div><div class="mt-2">${statusBadge(t.docsStatus)}</div></div>
+            <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--primary)]/40">
+              <div class="text-[var(--muted-foreground)]">Borough / Council</div>
+              <div class="text-base font-semibold mt-1">${t.borough || '—'}</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">City: ${t.city} · <span class="font-mono text-[var(--foreground)]">${t.postcode}</span></div>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -2562,7 +2587,12 @@
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Assigned Controller</div><div class="font-medium mt-0.5">${t.controller}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Email</div><div class="font-medium mt-0.5 break-all">${t.email}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">UK Mobile</div><div class="font-medium mt-0.5 tabular-nums">${t.phone}</div></div>
-                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2"><div class="text-[var(--muted-foreground)]">UK Residential Address, City &amp; Borough / Council</div><div class="font-medium mt-0.5">${t.address ? `${t.address}, ` : ''}${t.city} · ${t.borough || '—'} · ${t.postcode}</div></div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2"><div class="text-[var(--muted-foreground)]">Residential Street Address</div><div class="font-medium mt-0.5">${t.address || '—'}</div></div>
+                  <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">City</div><div class="font-semibold mt-0.5">${t.city || '—'}</div></div>
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Borough / Council</div><div class="font-semibold mt-0.5">${t.borough || '—'}</div></div>
+                    <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">UK Postcode</div><div class="font-semibold mt-0.5 font-mono">${t.postcode || '—'}</div></div>
+                  </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Home Office Right-to-Work &amp; ID</div><div class="font-medium mt-0.5">${t.rtwType || '—'} (${t.rtwRef || '—'}) · Exp: ${t.rtwExpiry || '—'}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">16-digit SIA / Cert &amp; DBS</div><div class="font-medium mt-0.5 font-mono">${t.licenceRef} (Exp: ${t.licenceExpiry || '—'}) · ${t.dbsStatus || 'N/A'}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Next of Kin / Emergency Contact</div><div class="font-medium mt-0.5">${t.emergencyName || '—'} · ${t.emergencyPhone || '—'}</div></div>
@@ -4239,15 +4269,15 @@
         bcText = 'Registrations / New Registration';
       } else if (activeReg) {
         pageTitle = `${activeReg.name} (${activeReg.id})`;
-        pageSub = `${activeReg.role} registration details, verification status & review log`;
+        pageSub = `${activeReg.role} · ${activeReg.city} · ${activeReg.borough || '—'} · ${activeReg.postcode || ''}`;
         bcText = `Registrations / ${activeReg.id}`;
       } else if (isCreatingGiver) {
         pageTitle = 'Create Job Giver';
-        pageSub = 'Add a new Job Giver business account';
+        pageSub = 'Add a new Company or Individual Person Job Giver account';
         bcText = 'Job Givers / New Job Giver';
       } else if (activeGiver) {
         pageTitle = `${activeGiver.company} (${activeGiver.id})`;
-        pageSub = `${activeGiver.sector} · ${activeGiver.city}`;
+        pageSub = `${activeGiver.sector} · ${activeGiver.city} · ${activeGiver.borough || '—'} · ${activeGiver.postcode || ''}`;
         bcText = `Job Givers / ${activeGiver.id}`;
       } else if (isCreatingTaker) {
         pageTitle = 'Create Job Taker (Job Receiver)';
@@ -4255,7 +4285,7 @@
         bcText = 'Job Takers / New Job Taker';
       } else if (activeTaker) {
         pageTitle = `${activeTaker.name} (${activeTaker.id})`;
-        pageSub = `${activeTaker.trade} · ${activeTaker.city}`;
+        pageSub = `${activeTaker.trade} · ${activeTaker.city} · ${activeTaker.borough || '—'} · ${activeTaker.postcode || ''}`;
         bcText = `Job Takers / ${activeTaker.id}`;
       } else if (isCreatingJob) {
         pageTitle = 'Create New Job';
