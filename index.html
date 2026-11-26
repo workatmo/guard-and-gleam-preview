@@ -401,11 +401,16 @@
       controllers: '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>',
       reports: '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
       email: '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+      portal: '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="14" height="11" rx="2"/><path d="M5 18h8"/><rect x="17" y="7" width="5" height="13" rx="1.5"/></svg>',
       access: '<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5.5 3.4 10.4 8 12 4.6-1.6 8-6.5 8-12V5l-8-3Z"/></svg>'
     };
 
     const state = {
       activeTab: 'overview',
+      portalRole: 'Job Giver',
+      portalGiverId: 'JG-201',
+      portalTakerId: 'JT-501',
+      portalJobSearch: '',
       sidebarCollapsed: false,
       mobileNavOpen: false,
       navQuery: '',
@@ -1004,6 +1009,7 @@
       { id: 'controllers', label: 'Controller Updates', badge: () => state.controllerUpdatesFeed.length },
       { id: 'reports', label: 'Reports', badge: null },
       { id: 'email', label: 'Email (Outlook/Gmail)', badge: () => state.emails.filter(e => e.unread).length || null },
+      { id: 'portal', label: 'Web / Mobile Portal', badge: null },
       { id: 'access', label: 'User & Access', badge: null }
     ];
 
@@ -1017,6 +1023,7 @@
       'controllers': ['Controller Updates', 'Live Control Room feed, escalations & two-way Management ↔ Controller chat'],
       'reports': ['Reports', 'Operational & financial summary exports'],
       'email': ['Email — Outlook & Gmail', 'OAuth-connected mailboxes with permission scopes and revoke controls'],
+      'portal': ['Job Giver & Job Taker Web Portal', 'UK website portal login view — synced feature-for-feature with the Mobile App'],
       'access': ['User & Access Management', 'Role-based permissions across Management, Controllers, Job Givers, and Job Takers']
     };
 
@@ -3513,6 +3520,157 @@
       `;
     }
 
+    function renderPortalPreview() {
+      const isGiver = state.portalRole === 'Job Giver';
+      const giver = state.jobGivers.find(g => g.id === state.portalGiverId) || state.jobGivers[0];
+      const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+      const giverJobs = state.jobs.filter(j => j.giver === giver.company);
+      const openJobs = state.jobs.filter(j =>
+        (j.status === 'Open' || j.taker === taker.name) &&
+        (!state.portalJobSearch || normMatch(j.postcode, state.portalJobSearch) || normMatch(j.borough, state.portalJobSearch) || normMatch(j.city, state.portalJobSearch) || normMatch(j.title, state.portalJobSearch))
+      );
+
+      return `
+        <div class="space-y-4">
+          <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm font-semibold">Website Portal &amp; Mobile App Parity</h2>
+                <span class="bui-chip bui-chip-lime">Synced Single Login</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">In the UK, Job Givers and Job Takers can sign in on the Website Portal OR the Expo Mobile App using one account and see identical live stats, jobs, and history.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              ${['Job Giver', 'Job Taker'].map(role => `
+                <button data-portal-role="${role}" class="portal-role-btn px-3.5 py-2 rounded-[10px] border font-medium ${
+                  state.portalRole === role ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
+                }">${role} Web Login</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${isGiver ? `
+            <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+                <div class="flex flex-wrap items-center gap-3">
+                  <div>
+                    <div class="text-[var(--muted-foreground)]">Logged in on Website as (${giver.giverType || 'Company'})</div>
+                    <div class="text-base font-semibold">${giver.company}</div>
+                    <div class="text-[var(--muted-foreground)]">${giver.city} · ${giver.borough} · <span class="font-mono text-[var(--foreground)]">${giver.postcode}</span></div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="portal-giver-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                    ${state.jobGivers.map(g => `<option value="${g.id}" ${g.id === giver.id ? 'selected' : ''}>Switch Account: ${g.company}</option>`).join('')}
+                  </select>
+                  <button id="portal-create-job-btn" type="button" class="boardui-btn-primary px-3.5 py-2 rounded-[10px] font-medium">+ Create Job (Company / Individual)</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Total Jobs Created</div><div class="text-2xl font-semibold mt-1 tabular-nums">${giver.totalJobs}</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Completed Jobs</div><div class="text-2xl font-semibold mt-1 tabular-nums text-[var(--success)]">${giver.completedJobs ?? 0}</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Pending Jobs</div><div class="text-2xl font-semibold mt-1 tabular-nums text-[var(--warning)]">${giver.pendingJobs ?? giver.activeJobs}</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Total Hours Gave Work</div><div class="text-2xl font-semibold mt-1 tabular-nums">${giver.hoursGiven ?? 0}h</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Total Money Spendings</div><div class="text-2xl font-semibold mt-1 tabular-nums">${gbp(giver.totalSpendGbp ?? 0)}</div></div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="font-semibold text-sm">My Jobs on Web &amp; Mobile (${giverJobs.length})</div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                        <th class="py-2 pr-4 font-medium">Job ID</th>
+                        <th class="py-2 pr-4 font-medium">Title &amp; Site</th>
+                        <th class="py-2 pr-4 font-medium">Council &amp; UK Postcode</th>
+                        <th class="py-2 pr-4 font-medium">Assigned Worker</th>
+                        <th class="py-2 pr-4 font-medium">Spend</th>
+                        <th class="py-2 font-medium">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${giverJobs.length ? giverJobs.map(j => `
+                        <tr class="border-b border-[var(--card-border)] last:border-b-0">
+                          <td class="py-2.5 pr-4 font-mono">${j.id}</td>
+                          <td class="py-2.5 pr-4"><div class="font-medium">${j.title}</div><div class="text-[var(--muted-foreground)]">${j.date} · ${j.shift}</div></td>
+                          <td class="py-2.5 pr-4">${j.borough || '—'} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></td>
+                          <td class="py-2.5 pr-4">${j.taker}</td>
+                          <td class="py-2.5 pr-4 tabular-nums font-semibold">${gbp(j.rateGbp)}</td>
+                          <td class="py-2.5">${statusBadge(j.status)}</td>
+                        </tr>
+                      `).join('') : `<tr><td colspan="6" class="py-4 text-[var(--muted-foreground)]">No recent shifts for this account yet. Click + Create Job above to post one.</td></tr>`}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+                <div>
+                  <div class="text-[var(--muted-foreground)]">Logged in on Website as Job Taker (Job Receiver)</div>
+                  <div class="flex items-center gap-2 mt-0.5"><span class="text-base font-semibold">${taker.name}</span>${statusBadge(taker.docsStatus)}</div>
+                  <div class="text-[var(--muted-foreground)]">${taker.trade} · ${taker.city} · ${taker.borough} · <span class="font-mono text-[var(--foreground)]">${taker.postcode}</span></div>
+                </div>
+                <select id="portal-taker-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                  ${state.jobTakers.map(t => `<option value="${t.id}" ${t.id === taker.id ? 'selected' : ''}>Switch Worker: ${t.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Jobs Worked (Completed)</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.completed}</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Total Hours Worked</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.totalHoursWorked ?? 0}h</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Total Earnings</div><div class="text-2xl font-semibold mt-1 tabular-nums text-[var(--success)]">${gbp(taker.totalEarningsGbp ?? 0)}</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Active / Upcoming Shifts</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.activeShifts}</div></div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="font-semibold text-sm">Available &amp; Active Shifts on Web</div>
+                    <input id="portal-job-search" type="text" value="${state.portalJobSearch}" placeholder="Filter UK postcode / council..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-48 font-mono" />
+                  </div>
+                  <div class="space-y-2">
+                    ${openJobs.map(j => `
+                      <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div class="font-medium">${j.title} <span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span></div>
+                          <div class="text-[var(--muted-foreground)]">${j.city} · ${j.borough} · <span class="font-mono text-[var(--foreground)]">${j.postcode || '—'}</span> · ${j.date} ${j.shift}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="font-semibold tabular-nums">${gbp(j.rateGbp)}</span>
+                          ${j.status === 'Open' ? `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Accept / Apply</button>` : statusBadge(j.status)}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="font-semibold text-sm">History of Jobs Worked &amp; Earnings</div>
+                  <div class="space-y-2">
+                    ${(taker.workHistory || []).map(h => `
+                      <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
+                        <div>
+                          <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
+                          <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
+                        </div>
+                        <div class="text-right">
+                          <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
+                          ${statusBadge(h.status)}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
     function renderAccess() {
       return `
         <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-x-auto">
@@ -3522,20 +3680,25 @@
                 <th class="py-2.5 pr-4 font-medium">User</th>
                 <th class="py-2.5 pr-4 font-medium">Email</th>
                 <th class="py-2.5 pr-4 font-medium">Assigned Role</th>
+                <th class="py-2.5 pr-4 font-medium">Allowed Platforms</th>
                 <th class="py-2.5 pr-4 font-medium">Record Scope</th>
                 <th class="py-2.5 font-medium">Status</th>
               </tr>
             </thead>
             <tbody>
-              ${state.accessUsers.map(u => `
+              ${state.accessUsers.map(u => {
+                const platforms = (u.role === 'Job Giver' || u.role === 'Job Taker') ? 'Website Portal + Mobile App' : 'Staff Web Portal Only';
+                return `
                 <tr class="border-b border-[var(--card-border)] last:border-b-0">
                   <td class="py-3 pr-4 font-medium">${u.name}</td>
                   <td class="py-3 pr-4 text-[var(--muted-foreground)]">${u.email}</td>
                   <td class="py-3 pr-4 font-medium">${u.role}</td>
+                  <td class="py-3 pr-4"><span class="bui-chip ${u.role === 'Job Giver' || u.role === 'Job Taker' ? 'bui-chip-blue' : 'bui-chip-neutral'}">${platforms}</span></td>
                   <td class="py-3 pr-4 text-[var(--muted-foreground)]">${u.scope}</td>
                   <td class="py-3">${statusBadge(u.status)}</td>
                 </tr>
-              `).join('')}
+              `;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -4275,6 +4438,40 @@
           document.getElementById('send-compose-btn').onclick = () => { closeModal(); showToast('Email queued via OAuth provider (mockup)'); };
         };
       }
+
+      document.querySelectorAll('.portal-role-btn').forEach(btn => {
+        btn.onclick = () => { state.portalRole = btn.dataset.portalRole; renderAll(); };
+      });
+      const portalGiverSel = document.getElementById('portal-giver-select');
+      if (portalGiverSel) portalGiverSel.onchange = e => { state.portalGiverId = e.target.value; renderAll(); };
+      const portalTakerSel = document.getElementById('portal-taker-select');
+      if (portalTakerSel) portalTakerSel.onchange = e => { state.portalTakerId = e.target.value; renderAll(); };
+      const portalJobSearch = document.getElementById('portal-job-search');
+      if (portalJobSearch) portalJobSearch.oninput = e => { state.portalJobSearch = e.target.value; renderAll(); };
+      const portalCreateJob = document.getElementById('portal-create-job-btn');
+      if (portalCreateJob) {
+        portalCreateJob.onclick = () => {
+          state.activeTab = 'jobs';
+          resetSubViews();
+          state.creatingJob = true;
+          renderAll();
+        };
+      }
+      document.querySelectorAll('.portal-accept-btn').forEach(btn => {
+        btn.onclick = () => {
+          const j = state.jobs.find(x => x.id === btn.dataset.portalAccept);
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          if (j && taker) {
+            j.taker = taker.name;
+            j.takerDocs = taker.docsStatus;
+            j.status = 'Assigned';
+            j.bookingStatus = 'Confirmed (Accepted on Web Portal)';
+            taker.activeShifts += 1;
+            showToast(`${taker.name} accepted ${j.id} via Web Portal`);
+            renderAll();
+          }
+        };
+      });
     }
 
     function renderAll() {
@@ -4357,6 +4554,7 @@
       else if (state.activeTab === 'controllers') main.innerHTML = renderControllers();
       else if (state.activeTab === 'reports') main.innerHTML = renderReports();
       else if (state.activeTab === 'email') main.innerHTML = renderEmail();
+      else if (state.activeTab === 'portal') main.innerHTML = renderPortalPreview();
       else if (state.activeTab === 'access') main.innerHTML = renderAccess();
 
       attachViewHandlers();
