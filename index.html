@@ -1,12 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="force-dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guard &amp; Gleam — BoardUI Management Dashboard</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
     * { box-sizing: border-box; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -417,6 +416,60 @@
         { id: 'WN-3', tag: 'Urgent Night Shift Today', title: 'Are You Free for Night Shift Today?', text: 'We need your help covering a night shift today (20:00–06:00). Please help by booking the shift now (subject to 11h daily rest compliance).', time: '1 hr ago', action: 'browse-shifts' }
       ],
       portalSafetyAck: false,
+      threatLevel: 'SEVERE',
+      portalTakerSubView: 'home',
+      portalOnShift: false,
+      portalBookOnInfo: null,
+      portalCheckCalls: [
+        { id: 'CC-1', label: 'Mid-Shift Solo Check Call (Photo Required)', time: '19:00', status: 'Pending' }
+      ],
+      portalPatrolRunning: false,
+      portalPatrolStartedAt: null,
+      portalPatrolScannedCount: 0,
+      portalNfcTags: [],
+      portalQrScans: [],
+      portalQrTorch: false,
+      portalVisitors: [
+        { id: 'VIS-1', name: 'Mark Evans', company: 'BT Openreach', type: 'Contractor', timeIn: '13:40', timeOut: null }
+      ],
+      portalEdolbEntries: [
+        { id: 'LOG-1', start: '14:15', end: '14:25', text: 'Handover completed — perimeter keys & gate codes verified.', author: 'Control Room Sync' }
+      ],
+      portalSiteReview: null,
+      portalIncidentDraft: {
+        type: 'Key lost',
+        customType: '',
+        date: '2026-11-27',
+        time: '14:52',
+        desc: '',
+        involvedName: '',
+        involvedRole: '',
+        contactName: '',
+        locationOnSite: '',
+        photoAttached: false,
+        signature: '',
+        addedToSr: false
+      },
+      portalIncidentsList: [],
+      portalHistoryRange: 'This month',
+      portalHistoryStatus: 'All',
+      portalSharePhotosAfterCapture: true,
+      portalOfflineSavedAt: '2026-11-27 12:58',
+      portalOfflineQueueCount: 0,
+      portalDrawerOpen: false,
+      portalLeaveDays: ['2026-12-03', '2026-12-04'],
+      portalNews: [
+        { id: 'NEWS-1', source: 'SIA & UK Security Brief', time: 'Today', title: 'Updated SIA Badge Visibility & Lone-Worker Check-In Standards', summary: 'All licensed operatives must display valid SIA identification during book-on selfies and complete scheduled solo check calls.' },
+        { id: 'NEWS-2', source: 'UK HSE & Cleaning Operations', time: 'Yesterday', title: 'Winter Wet-Floor Risk Assessments & COSHH Storage Reminder', summary: 'Complete site Risk Assessment and COSHH PPE checks prior to commencing evening or overnight cleaning shifts.' }
+      ],
+      portalNotices: [
+        { id: 'NOT-1', title: 'Control Room Priority Line Updated', text: 'Use In-App Call Office (01384 732247) or Hold-to-Send SOS for urgent escalation.', time: 'Today 11:20' },
+        { id: 'NOT-2', title: 'Bank Holiday Double-Cover Shifts Open', text: 'Check Bidding -> Open shifts to claim across Birmingham, Leeds & London boroughs.', time: 'Yesterday' }
+      ],
+      portalGroupMessages: [
+        { sender: 'Control Room (Sophie)', time: '14:35', text: 'Remember to confirm Before-You-Start checklist and SIA badge selfie at book-on.' },
+        { sender: 'Site Ops Group', time: '14:50', text: 'Side gate keypad reset confirmed; please log all contractors in Visitors.' }
+      ],
       safetyIncidents: [
         { id: 'SAFE-102', type: 'Site Hazard', reporter: 'Priya Nair (Job Taker)', job: 'JOB-8820', detail: 'Wet floor near Floor 5 kitchenette — caution cone & non-slip mats placed.', time: '18:35', status: 'Resolved' },
         { id: 'SAFE-101', type: 'Lone-Worker Check-In', reporter: 'Daniel Okafor (Job Taker)', job: 'JOB-8821', detail: 'Night Gate lone-worker hourly safety check-in confirmed.', time: '20:30', status: 'Safe' }
@@ -3456,7 +3509,15 @@
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-5 boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-            <h2 class="text-sm font-semibold">Live Control Room Updates</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold">Live Control Room Updates</h2>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="text-[var(--muted-foreground)]">Threat:</span>
+                <select id="ctrl-threat-select" class="px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] font-semibold ${state.threatLevel === 'SEVERE' || state.threatLevel === 'CRITICAL' ? 'text-[var(--error)]' : 'text-[var(--warning)]'}">
+                  ${['LOW', 'MODERATE', 'SUBSTANTIAL', 'SEVERE', 'CRITICAL'].map(lvl => `<option value="${lvl}" ${state.threatLevel === lvl ? 'selected' : ''}>${lvl}</option>`).join('')}
+                </select>
+              </div>
+            </div>
             <div class="space-y-2.5">
               ${state.controllerUpdatesFeed.map(u => `
                 <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
@@ -3692,103 +3753,225 @@
               </div>
             </div>
           ` : `
-            <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-                <div>
-                  <div class="text-[var(--muted-foreground)]">Logged in on Website as Job Taker (Job Receiver)</div>
-                  <div class="flex flex-wrap items-center gap-2 mt-0.5">
-                    <span class="text-base font-semibold">${taker.name}</span>
-                    ${statusBadge(taker.docsStatus)}
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium ${taker.availableNow ? 'bg-[#16a34a]/15 text-[#22c55e] border border-[#22c55e]/40' : 'bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)]'}">
-                      <span class="w-2 h-2 rounded-full ${taker.availableNow ? 'bg-[#22c55e]' : 'bg-[var(--muted-foreground)]'}"></span>
-                      ${taker.availableNow ? 'Available Now (Green)' : 'Offline'}
-                    </span>
+            ${(() => {
+              const sv = state.portalTakerSubView || 'home';
+              const activeAssignedJob = state.jobs.find(j => j.taker === taker.name && (j.status === 'In Progress' || j.status === 'Assigned')) || state.jobs[0];
+              const aBrk = activeAssignedJob ? getShiftBreakInfo(activeAssignedJob.shift) : { hoursLabel: '8.00h', badgeHtml: '' };
+              const draft = state.portalIncidentDraft;
+              const threatColor = (state.threatLevel === 'SEVERE' || state.threatLevel === 'CRITICAL') ? 'bg-[#dc2626]/15 text-[#ef4444] border-[#ef4444]/40' : 'bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/40';
+              const quickNavTile = (id, title, sub, icon, badgeText) => `
+                <button type="button" data-taker-view="${id}" class="taker-nav-btn text-left p-3 rounded-xl border transition ${sv === id ? 'bui-selected-card' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-xs">${icon} ${title}</span>
+                    ${badgeText ? `<span class="px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[10px] font-mono">${badgeText}</span>` : ''}
                   </div>
-                  <div class="text-[var(--muted-foreground)] mt-0.5">${taker.trade} · ${taker.city} · ${taker.borough} · <span class="font-mono text-[var(--foreground)]">${taker.postcode}</span> · Last shift ended: <span class="font-mono">${taker.lastShiftEnd || '—'}</span></div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${sub}</div>
+                </button>
+              `;
+              return `
+            <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4 text-xs relative">
+              <!-- Top Field-App Reference Bar: Threat Level + Refresh + Alerts + Drawer ≡ -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-semibold ${threatColor}">
+                    <span class="w-2 h-2 rounded-full bg-current"></span>
+                    Threat level - ${state.threatLevel}
+                  </span>
+                  <span class="bui-chip bui-chip-lime">Offline sign-in ready · Synced (${state.portalOfflineQueueCount} queued)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" id="taker-refresh-btn" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)]" title="Refresh shift state">↻ Sync</button>
+                  <button type="button" data-taker-view="notices" class="taker-nav-btn px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)]">Alerts (${state.portalNotices.length})</button>
+                  <button type="button" id="taker-drawer-toggle" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-semibold hover:border-[var(--primary)]">≡ Menu</button>
+                </div>
+              </div>
+
+              ${state.portalDrawerOpen ? `
+                <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/50 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                  <button type="button" data-taker-view="home" class="taker-nav-btn px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">🏠 Home</button>
+                  <button type="button" data-taker-view="history" class="taker-nav-btn px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">🕒 Timesheet</button>
+                  <button type="button" data-taker-view="profile-qr" class="taker-nav-btn px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">📱 My profile QR</button>
+                  <button type="button" data-taker-view="settings" class="taker-nav-btn px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">⚙️ Settings</button>
+                  <button type="button" id="taker-call-office-btn" class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">📞 Call office</button>
+                  <button type="button" id="taker-location-modal-btn" class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">📍 Send location</button>
+                  <button type="button" data-taker-view="nfc" class="taker-nav-btn px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">📡 Scan NFC</button>
+                  <button type="button" data-taker-view="notices" class="taker-nav-btn px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left font-medium hover:border-[var(--primary)]">🔔 Notifications</button>
+                  <button type="button" id="portal-panic-btn-menu" class="px-3 py-2 rounded-lg bg-[#dc2626]/15 border border-[#ef4444]/40 text-[#ef4444] text-left font-semibold">🚨 SOS alert</button>
+                  <button type="button" id="taker-logout-btn" class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-left text-[var(--muted-foreground)]">🚪 Log out</button>
+                </div>
+              ` : ''}
+
+              <!-- Worker Greeting + Live Green Availability + Account Switcher -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-bold flex items-center justify-center text-sm">${taker.name.charAt(0)}</div>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-base font-semibold">${taker.name}</span>
+                      <span class="font-mono text-[var(--muted-foreground)]">${taker.id}</span>
+                      ${statusBadge(taker.docsStatus)}
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium ${taker.availableNow ? 'bg-[#16a34a]/15 text-[#22c55e] border border-[#22c55e]/40' : 'bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)]'}">
+                        <span class="w-2 h-2 rounded-full ${taker.availableNow ? 'bg-[#22c55e]' : 'bg-[var(--muted-foreground)]'}"></span>
+                        ${taker.availableNow ? 'Available Now (Green)' : 'Offline'}
+                      </span>
+                    </div>
+                    <div class="text-[var(--muted-foreground)] mt-0.5">${taker.trade} · ${taker.city} · ${taker.borough} · <span class="font-mono text-[var(--foreground)]">${taker.postcode}</span> · Last shift ended: <span class="font-mono">${taker.lastShiftEnd || '—'}</span></div>
+                  </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" data-taker-view="news" class="taker-nav-btn px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-medium hover:border-[var(--primary)]">📰 News (${state.portalNews.length})</button>
                   <button id="portal-availability-toggle" type="button" class="px-3.5 py-2 rounded-[10px] font-medium inline-flex items-center gap-2 transition ${
                     taker.availableNow
                       ? 'bg-[#16a34a] text-white hover:bg-[#15803d]'
                       : 'bg-[var(--content)] border border-[var(--border)] hover:border-[#22c55e]'
                   }">
                     <span class="w-2.5 h-2.5 rounded-full ${taker.availableNow ? 'bg-white' : 'bg-[#22c55e]'}"></span>
-                    ${taker.availableNow ? 'Green Availability ON (Click to Turn OFF)' : 'Turn ON Green Availability'}
+                    ${taker.availableNow ? 'Green Availability ON' : 'Turn ON Green Availability'}
                   </button>
                   <select id="portal-taker-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
-                    ${state.jobTakers.map(t => `<option value="${t.id}" ${t.id === taker.id ? 'selected' : ''}>Switch Worker: ${t.name}</option>`).join('')}
+                    ${state.jobTakers.map(t => `<option value="${t.id}" ${t.id === taker.id ? 'selected' : ''}>Worker: ${t.name}</option>`).join('')}
                   </select>
                 </div>
               </div>
 
+              <!-- Quick Action Row (Call Office / Location / Hold-to-Send SOS / Alerts / Back Home) -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${sv !== 'home' ? `<button type="button" data-taker-view="home" class="taker-nav-btn px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium">← Back to Home</button>` : ''}
+                  <button type="button" id="taker-quick-call" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium hover:border-[var(--primary)]">📞 Call office</button>
+                  <button type="button" id="taker-quick-location" class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium hover:border-[var(--primary)]">📍 Location (SMS / Maps)</button>
+                  <button type="button" id="portal-panic-btn" class="boardui-btn-danger px-3 py-1.5 rounded-lg font-semibold">🆘 SOS (Hold to Send)</button>
+                  <button type="button" data-taker-view="notices" class="taker-nav-btn px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium hover:border-[var(--primary)]">🔔 Alerts</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="bui-chip bui-chip-neutral">Shifts: ${openJobs.filter(j => j.status === 'Open').length} Open</span>
+                  <span class="bui-chip bui-chip-blue">Accepted: ${taker.activeShifts}</span>
+                  <span class="bui-chip bui-chip-primary">Bidding: ${openJobs.filter(j => j.status === 'Open').length}</span>
+                </div>
+              </div>
+
+              <!-- Counters Row -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Jobs Worked (Completed)</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.completed}</div></div>
                 <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Total Hours Worked</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.totalHoursWorked ?? 0}h</div></div>
                 <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Total Earnings</div><div class="text-2xl font-semibold mt-1 tabular-nums text-[var(--success)]">${gbp(taker.totalEarningsGbp ?? 0)}</div></div>
-                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Active / Upcoming Shifts</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.activeShifts}</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">On-Shift Ops Status</div><div class="text-sm font-semibold mt-1.5">${state.portalOnShift ? '<span class="text-[#22c55e]">● On Shift Live</span>' : 'Pre-Start / Accepted'}</div><div class="text-[11px] text-[var(--muted-foreground)]">Check calls ${state.portalCheckCalls.filter(c => c.status === 'Completed').length}/${state.portalCheckCalls.length} · NFC ${state.portalNfcTags.length} · QR ${state.portalQrScans.length}</div></div>
               </div>
 
-              <!-- Health & Safety, COSHH & Lone Working Controls -->
-              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-semibold text-sm">Health &amp; Safety, COSHH &amp; Lone Working</span>
-                    <span class="bui-chip bui-chip-lime">Basic H&amp;S Training: Verified (Pre-1st Shift)</span>
+              ${sv === 'home' ? `
+                <!-- TODAY'S SHIFT Card -->
+                <div class="p-4 rounded-2xl bg-[var(--content)] border ${state.portalOnShift ? 'border-[#22c55e]/50' : 'border-[var(--primary)]/40'} space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">TODAY'S SHIFT</span>
+                      <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">Ref ${activeAssignedJob ? activeAssignedJob.id : 'JOB-8821'}</span>
+                      ${state.portalOnShift
+                        ? '<span class="px-2.5 py-0.5 rounded-full bg-[#16a34a]/15 text-[#22c55e] border border-[#22c55e]/40 font-semibold">On shift</span>'
+                        : '<span class="px-2.5 py-0.5 rounded-full bg-[var(--primary)]/15 text-[var(--primary)] font-semibold">Accepted · Starts soon</span>'}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" id="taker-navigate-site-btn" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">🧭 Navigate</button>
+                      ${!state.portalOnShift
+                        ? `<button type="button" data-taker-view="shift-details" class="taker-nav-btn px-3 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">Shift details</button>
+                           <button type="button" id="taker-start-shift-btn" class="boardui-btn-primary px-3.5 py-1.5 rounded-lg font-semibold">Start shift</button>`
+                        : `<button type="button" data-taker-view="on-shift" class="taker-nav-btn px-3.5 py-1.5 rounded-lg bg-[#16a34a] text-white font-semibold">Open shift</button>`}
+                    </div>
+                  </div>
+                  ${activeAssignedJob ? `
+                    <div>
+                      <div class="font-semibold text-sm">${activeAssignedJob.title} — ${activeAssignedJob.city} · <span class="font-mono">${activeAssignedJob.postcode}</span></div>
+                      <div class="text-[var(--muted-foreground)]">${activeAssignedJob.giver} · ${activeAssignedJob.date} · ${activeAssignedJob.shift} (${aBrk.hoursLabel}) ${aBrk.badgeHtml}</div>
+                    </div>
+                  ` : ''}
+                  ${state.portalOnShift ? `
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between text-[11px]"><span class="text-[#22c55e] font-medium">Control room live location active until book-off</span><span>Ends in 07h 48m</span></div>
+                      <div class="h-2 rounded-full bg-[var(--card)] overflow-hidden"><div class="h-full w-1/5 bg-[#22c55e]"></div></div>
+                    </div>
+                  ` : `
+                    <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span>Your control room can see you are on the way. Sharing stops automatically when you book on.</span>
+                      <span class="font-mono font-semibold text-[#ef4444]">Starts in 00:10:00</span>
+                    </div>
+                  `}
+                </div>
+
+                <!-- QUICK ACCESS 2-Column Grid -->
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-2">QUICK ACCESS</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    ${quickNavTile('calendar', 'Calendar', 'Your month at a glance & shift schedule', '📅', null)}
+                    ${quickNavTile('messages', 'Messages', 'Office, Control Room and site groups', '💬', `${state.portalGroupMessages.length}`)}
+                    ${quickNavTile('bidding', 'Bidding', 'Open shifts to claim (11h rest checked)', '🏷️', `${openJobs.filter(j => j.status === 'Open').length}`)}
+                    ${quickNavTile('documents', 'Documents', 'Uploads, SIA/RTW, COSHH & policies', '📄', taker.docsStatus)}
+                    ${quickNavTile('availability', 'Availability', 'Live Green toggle, leave and free days', '🟢', taker.availableNow ? 'ON' : 'OFF')}
+                    ${quickNavTile('history', 'History / Timesheet', 'Filterable shifts, hours & GBP earnings', '🕒', `${taker.completed}`)}
+                  </div>
+                </div>
+
+                <!-- Active Shift Quick Ops Shortcuts + H&S Bar -->
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-semibold text-sm">Field Operations, Health &amp; Safety &amp; COSHH</span>
+                      <span class="bui-chip bui-chip-lime">H&amp;S Training: Verified</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <button type="button" data-taker-view="on-shift" class="taker-nav-btn px-2.5 py-1.5 rounded-lg boardui-btn-primary font-medium">On-Shift Workspace</button>
+                      <button type="button" data-taker-view="edolb" class="taker-nav-btn px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">E-DOLB (${state.portalEdolbEntries.length})</button>
+                      <button type="button" data-taker-view="visitors" class="taker-nav-btn px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">Visitors (${state.portalVisitors.length})</button>
+                      <button type="button" data-taker-view="incidents" class="taker-nav-btn px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">Incidents (${state.portalIncidentsList.length})</button>
+                      <button type="button" data-taker-view="profile-qr" class="taker-nav-btn px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">Profile QR</button>
+                    </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <button id="portal-safety-check-btn" type="button" class="px-3 py-1.5 rounded-[10px] font-medium border transition ${
                       state.portalSafetyAck ? 'bui-chip-lime border-transparent' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'
                     }">${state.portalSafetyAck ? '✓ Risk Assessment &amp; COSHH PPE Confirmed' : 'Confirm Site Risk Assessment &amp; COSHH'}</button>
                     <button id="portal-lone-checkin-btn" type="button" class="boardui-btn-secondary px-3 py-1.5 rounded-[10px] font-medium">Lone-Worker Check-In</button>
-                    <button id="portal-report-accident-btn" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--warning)] font-medium">Report Accident / Hazard</button>
-                    <button id="portal-panic-btn" type="button" class="boardui-btn-danger px-3 py-1.5 rounded-[10px] font-semibold">SOS Panic Button</button>
+                    <button id="portal-report-accident-btn" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--warning)] font-medium">Quick Hazard / Accident</button>
                   </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
-                  <span>Checks: Slippery floors, heights, lifting · COSHH dangerous chemicals &amp; PPE (gloves, masks, goggles) · Solo night check-ins</span>
-                  <span>Latest log: <strong class="text-[var(--foreground)]">${state.safetyIncidents[0]?.type || 'Check-In'}</strong> — ${state.safetyIncidents[0]?.detail || 'All clear'} (${state.safetyIncidents[0]?.time || '—'})</span>
-                </div>
-              </div>
 
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div class="font-semibold text-sm">Available &amp; Active Shifts (11h Daily Rest Check)</div>
-                      <div class="text-[var(--muted-foreground)]">Blocks shifts starting &lt; 11 hours after last shift (${taker.lastShiftEnd || '—'})</div>
-                    </div>
-                    <input id="portal-job-search" type="text" value="${state.portalJobSearch}" placeholder="Filter UK postcode / council..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-48 font-mono" />
-                  </div>
+                <!-- Available & Active Shifts List -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <div class="space-y-2">
-                    ${openJobs.map(j => {
-                      const oBrk = getShiftBreakInfo(j.shift);
-                      const rest = j.status === 'Open' ? check11hRest(taker.lastShiftEnd, j.date, j.shift) : { blocked: false };
-                      return `
-                      <div class="p-3 rounded-xl bg-[var(--content)] border ${rest.blocked ? 'border-[var(--error)]/40' : 'border-[var(--border)]'} flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div class="font-medium">${j.title} <span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span></div>
-                          <div class="text-[var(--muted-foreground)]">${j.city} · ${j.borough} · <span class="font-mono text-[var(--foreground)]">${j.postcode || '—'}</span> · ${j.date} ${j.shift} (${oBrk.hoursLabel})</div>
-                          <div class="mt-1 flex flex-wrap items-center gap-1.5">
-                            ${oBrk.badgeHtml}
-                            ${rest.blocked ? `<span class="bui-chip bui-chip-rose">Blocked: Only ${rest.restHours}h rest (Need 11h · Free ${rest.nextEligibleTime})</span>` : ''}
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div class="font-semibold text-sm">Available &amp; Active Shifts (11h Daily Rest Check)</div>
+                        <div class="text-[var(--muted-foreground)]">Blocks shifts starting &lt; 11h after last shift (${taker.lastShiftEnd || '—'})</div>
+                      </div>
+                      <input id="portal-job-search" type="text" value="${state.portalJobSearch}" placeholder="Filter UK postcode / council..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-48 font-mono" />
+                    </div>
+                    <div class="space-y-2">
+                      ${openJobs.map(j => {
+                        const oBrk = getShiftBreakInfo(j.shift);
+                        const rest = j.status === 'Open' ? check11hRest(taker.lastShiftEnd, j.date, j.shift) : { blocked: false };
+                        return `
+                        <div class="p-3 rounded-xl bg-[var(--content)] border ${rest.blocked ? 'border-[var(--error)]/40' : 'border-[var(--border)]'} flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div class="font-medium">${j.title} <span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span></div>
+                            <div class="text-[var(--muted-foreground)]">${j.city} · ${j.borough} · <span class="font-mono text-[var(--foreground)]">${j.postcode || '—'}</span> · ${j.date} ${j.shift} (${oBrk.hoursLabel})</div>
+                            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                              ${oBrk.badgeHtml}
+                              ${rest.blocked ? `<span class="bui-chip bui-chip-rose">Blocked: Only ${rest.restHours}h rest (Need 11h · Free ${rest.nextEligibleTime})</span>` : ''}
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="font-semibold tabular-nums">${gbp(j.rateGbp)}</span>
+                            ${j.status === 'Open'
+                              ? (rest.blocked
+                                ? `<button type="button" disabled title="Requires 11h rest between working days" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed font-medium">Rest &lt;11h</button>`
+                                : `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Accept / Claim</button>`)
+                              : statusBadge(j.status)}
                           </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                          <span class="font-semibold tabular-nums">${gbp(j.rateGbp)}</span>
-                          ${j.status === 'Open'
-                            ? (rest.blocked
-                              ? `<button type="button" disabled title="Requires 11h rest between working days" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed font-medium">Rest &lt;11h</button>`
-                              : `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Accept / Apply</button>`)
-                            : statusBadge(j.status)}
-                        </div>
-                      </div>
-                    `;
-                    }).join('')}
+                      `;
+                      }).join('')}
+                    </div>
                   </div>
-                </div>
 
-                <div class="space-y-4">
-                  <div class="space-y-2">
+                  <div class="space-y-3">
                     <div class="font-semibold text-sm">Targeted Shift &amp; Availability Notifications</div>
                     <div class="space-y-2">
                       ${state.workerNotifications.map(n => `
@@ -3806,31 +3989,376 @@
                       `).join('')}
                     </div>
                   </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'shift-details' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold">Shift Details &amp; "Before you start" Compliance</h3>
+                    <span class="font-mono text-[var(--muted-foreground)]">Starts in 10:02</span>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1">
+                      <div class="font-semibold">${activeAssignedJob?.title || 'Commercial Gate Security'}</div>
+                      <div>Site: ${activeAssignedJob?.city} · ${activeAssignedJob?.borough} · <span class="font-mono">${activeAssignedJob?.postcode}</span></div>
+                      <div>Schedule: ${activeAssignedJob?.date} · ${activeAssignedJob?.shift} (${aBrk.hoursLabel}) ${aBrk.badgeHtml}</div>
+                      <div>Service type: <strong>${taker.trade}</strong> · Scheduled Check calls: <strong>${state.portalCheckCalls.length}</strong></div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1.5">
+                      <div class="font-semibold">Before you start checklist</div>
+                      <div>✓ Location allowed all the time</div>
+                      <div>✓ GPS switched on</div>
+                      <div>✓ Book-on selfie with your SIA / ID badge</div>
+                      <div>✓ Location shared with your control room until you book off</div>
+                    </div>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button type="button" id="taker-start-shift-btn" class="boardui-btn-primary px-4 py-2 rounded-xl font-semibold">Start shift (Book On &amp; Selfie)</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'on-shift' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[#22c55e]/40 space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                    <div>
+                      <div class="flex items-center gap-2"><h3 class="text-sm font-semibold">Active "On Shift" Workspace</h3><span class="bui-chip bui-chip-lime">${state.portalOnShift ? 'On shift' : 'Preview Mode'}</span></div>
+                      <div class="text-[var(--muted-foreground)]">${activeAssignedJob?.title || 'Active Site'} · ${activeAssignedJob?.postcode || taker.postcode} · Shift ends in 8h 09m</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" id="taker-quick-location-2" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">Share location</button>
+                      <button type="button" id="taker-finish-shift-btn" class="boardui-btn-danger px-3.5 py-1.5 rounded-lg font-semibold">Finish shift</button>
+                    </div>
+                  </div>
+                  ${state.portalBookOnInfo ? `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-[11px] flex flex-wrap items-center justify-between gap-2"><span>📸 <strong>Book-on Proof Logged:</strong> ${state.portalBookOnInfo.stamp} · Reason: <em>${state.portalBookOnInfo.reason}</em></span><button type="button" onclick="showToast('Shared watermarked book-on selfie with office / supervisor')" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium">Share the selfie</button></div>` : ''}
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${quickNavTile('check-calls', 'Check calls', 'Photo required per check call + Manual check call', '📸', `${state.portalCheckCalls.filter(c => c.status === 'Completed').length}/${state.portalCheckCalls.length}`)}
+                    ${quickNavTile('nfc', 'NFC tags / Patrol', 'Start patrol, Scan NFC tag & Complete patrol timer', '📡', `${state.portalNfcTags.length}`)}
+                    ${quickNavTile('qr', 'QR codes scanner', 'Auto-read site checkpoints with dark-mode torch', '📷', `${state.portalQrScans.length}`)}
+                    ${quickNavTile('incidents', 'Incidents (+ Report)', 'Multi-chip form, signature, Involved & SR draft', '⚠️', `${state.portalIncidentsList.length}`)}
+                    ${quickNavTile('visitors', 'Visitors log (+ Log)', 'Contractors, deliveries & guests with 1-tap check-out', '🪪', `${state.portalVisitors.filter(v => !v.timeOut).length} in`)}
+                    ${quickNavTile('edolb', 'E-DOLB (Occurrence Book)', 'Quick-fill entries & 1-per-shift Site review handover', '📓', `${state.portalEdolbEntries.length}`)}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'check-calls' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-semibold">Check Calls (Photo Required for Each Call)</h3>
+                      <div class="text-[var(--muted-foreground)]">Auto share-sheet after capture: <strong>${state.portalSharePhotosAfterCapture ? 'ON' : 'OFF'}</strong></div>
+                    </div>
+                    <button type="button" id="taker-manual-checkcall-btn" class="boardui-btn-primary px-3.5 py-2 rounded-lg font-medium">+ Manual check call (Take Photo)</button>
+                  </div>
+                  <div class="space-y-2">
+                    ${state.portalCheckCalls.map(cc => `
+                      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+                        <div><div class="font-medium">${cc.label}</div><div class="text-[11px] text-[var(--muted-foreground)]">Time: ${cc.time}</div></div>
+                        <div class="flex items-center gap-2">
+                          ${cc.status === 'Pending' ? `<button type="button" data-complete-cc="${cc.id}" class="complete-cc-btn px-3 py-1 rounded-lg boardui-btn-primary">Capture Check-Call Photo</button>` : '<span class="bui-chip bui-chip-lime">✓ Photo Uploaded</span>'}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'nfc' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-semibold">NFC Patrol — Start &amp; Group Scans</h3>
+                      <div class="text-[var(--muted-foreground)]">${state.portalPatrolRunning ? `Patrol running since ${state.portalPatrolStartedAt} · Scanned tags: ${state.portalPatrolScannedCount}` : 'NFC ready. Start a patrol before walking the site.'}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${!state.portalPatrolRunning
+                        ? `<button type="button" id="taker-nfc-start-btn" class="boardui-btn-primary px-3.5 py-2 rounded-lg font-medium">Start patrol</button>`
+                        : `<button type="button" id="taker-nfc-scan-btn" class="px-3.5 py-2 rounded-lg bg-[#16a34a] text-white font-medium">📡 Scan NFC tag</button>
+                           <button type="button" id="taker-nfc-complete-btn" class="boardui-btn-danger px-3.5 py-2 rounded-lg font-medium">Complete patrol</button>`}
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    ${state.portalNfcTags.length ? state.portalNfcTags.map(t => `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex justify-between"><span>✓ ${t.tag}</span><span class="font-mono text-[var(--muted-foreground)]">${t.time}</span></div>`).join('') : '<div class="text-[var(--muted-foreground)]">No NFC tags scanned yet this patrol.</div>'}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'qr' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-semibold">Scan QR Code Checkpoint</h3>
+                      <div class="text-[var(--muted-foreground)]">Reads automatically. Use torch toggle in dark site areas.</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" id="taker-qr-torch-btn" class="px-3 py-1.5 rounded-lg border ${state.portalQrTorch ? 'bg-[#f59e0b]/20 border-[#f59e0b] text-[#f59e0b]' : 'bg-[var(--card)] border-[var(--border)]'}">🔦 Torch: ${state.portalQrTorch ? 'ON' : 'OFF'}</button>
+                      <button type="button" id="taker-qr-scan-btn" class="boardui-btn-primary px-3.5 py-1.5 rounded-lg font-medium">Simulate Checkpoint QR Scan</button>
+                    </div>
+                  </div>
+                  <div class="p-4 rounded-xl bg-[var(--card)] border border-dashed border-[var(--border)] text-center text-[var(--muted-foreground)]">
+                    [ Camera Viewfinder · ${state.portalQrTorch ? 'Torch Illuminated' : 'Ambient Light'} · Point at Site Checkpoint QR ]
+                  </div>
+                  <div class="space-y-1.5">
+                    ${state.portalQrScans.map(q => `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex justify-between"><span>📷 ${q.checkpoint}</span><span class="font-mono text-[var(--muted-foreground)]">${q.time}</span></div>`).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'visitors' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-semibold">Visitors Log</h3>
+                      <div class="text-[var(--muted-foreground)]">Log contractors, deliveries and guests; check out with one tap when they leave.</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <input id="vis-name" type="text" placeholder="Visitor name *" class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                    <input id="vis-company" type="text" placeholder="Company / Purpose" class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                    <select id="vis-type" class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                      <option value="Contractor">Contractor</option>
+                      <option value="Delivery">Delivery</option>
+                      <option value="Guest">Guest / VIP</option>
+                    </select>
+                    <button type="button" id="vis-add-btn" class="boardui-btn-primary px-3 py-2 rounded-lg font-medium">+ Log visitor</button>
+                  </div>
+                  <div class="space-y-2">
+                    ${state.portalVisitors.map(v => `
+                      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div class="font-medium">${v.name} <span class="bui-chip bui-chip-neutral">${v.type}</span></div>
+                          <div class="text-[11px] text-[var(--muted-foreground)]">${v.company || '—'} · In: ${v.timeIn} ${v.timeOut ? `· Out: ${v.timeOut}` : '· Currently on site'}</div>
+                        </div>
+                        ${v.timeOut ? '<span class="bui-chip bui-chip-lime">✓ Checked out</span>' : `<button type="button" data-vis-out="${v.id}" class="vis-checkout-btn px-3 py-1 rounded-lg bg-[#16a34a] text-white font-medium">Check out (1-tap)</button>`}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'edolb' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-semibold">E-DOLB (Electronic Daily Occurrence Log Book)</h3>
+                      <div class="text-[var(--muted-foreground)]">Time-stamped entries visible immediately to Controller &amp; Office</div>
+                    </div>
+                    <button type="button" id="edolb-site-review-btn" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium hover:border-[var(--primary)]">${state.portalSiteReview ? '✓ Edit Site Review (Handover)' : '+ Add site review (Handover)'}</button>
+                  </div>
+
+                  ${state.portalSiteReview ? `
+                    <div class="p-3 rounded-xl bg-[#16a34a]/10 border border-[#22c55e]/40 space-y-1">
+                      <div class="font-semibold text-[#22c55e]">Site Review / Handover Notes Saved (${state.portalSiteReview.time})</div>
+                      <div><strong>Handover notes:</strong> ${state.portalSiteReview.handoverNotes}</div>
+                      <div class="text-[var(--muted-foreground)]"><strong>Site visited by:</strong> ${state.portalSiteReview.visitedBy || 'None'}</div>
+                    </div>
+                  ` : ''}
 
                   <div class="space-y-2">
-                    <div class="font-semibold text-sm">History of Jobs Worked &amp; Earnings</div>
-                    <div class="space-y-2">
-                      ${(taker.workHistory || []).map(h => {
-                        const hBrk = getShiftBreakInfo(null, h.hours);
-                        return `
-                        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
-                          <div>
-                            <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
-                            <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
-                            <div class="mt-1">${hBrk.badgeHtml}</div>
-                          </div>
-                          <div class="text-right">
-                            <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
-                            ${statusBadge(h.status)}
-                          </div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">1-Tap Quick-Fill Templates:</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${['Patrol completed, all secure', 'Alarm activation checked, false alarm', 'Visitor on site, ID checked', 'Handover completed', 'Lights / doors checked and secured'].map(tpl => `
+                        <button type="button" data-edolb-tpl="${tpl}" class="edolb-tpl-btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[11px]">${tpl}</button>
+                      `).join('')}
+                    </div>
+                    <textarea id="edolb-text" rows="2" maxlength="1000" placeholder="New log entry (0/1000 chars)..." class="w-full px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)]"></textarea>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <input id="edolb-start" type="text" value="14:54" placeholder="Start" class="w-24 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono" />
+                      <input id="edolb-end" type="text" placeholder="End (Ongoing)" class="w-32 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono" />
+                      <button type="button" id="edolb-submit-btn" class="boardui-btn-primary px-4 py-1.5 rounded-lg font-medium">Log entry</button>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2">
+                    <div class="font-semibold">Occurrence log (${state.portalEdolbEntries.length})</div>
+                    ${state.portalEdolbEntries.map(e => `
+                      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                        <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]"><span>${e.author}</span><span class="font-mono">${e.start} – ${e.end || 'Ongoing'}</span></div>
+                        <div class="mt-0.5">${e.text}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'incidents' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 class="text-sm font-semibold">Report Incident Wizard (Auto-Saved Draft)</h3>
+                      <div class="text-[var(--muted-foreground)]">Draft is preserved automatically if you navigate away before sending.</div>
+                    </div>
+                    <button type="button" id="inc-clear-draft-btn" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px]">Clear form</button>
+                  </div>
+
+                  <div>
+                    <div class="font-medium mb-1">1. What type of incident?</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${['Key lost', 'Broken Glass', 'Broken Door', 'Vandalism', 'Cleaner Hazard / COSHH', 'Other'].map(t => `
+                        <button type="button" data-inc-type="${t}" class="inc-type-btn px-2.5 py-1 rounded-lg border ${draft.type === t ? 'boardui-btn-primary border-transparent' : 'bg-[var(--card)] border-[var(--border)]'}">${t}</button>
+                      `).join('')}
+                    </div>
+                    ${draft.type === 'Other' ? `<input id="inc-custom-type" type="text" value="${draft.customType || ''}" placeholder="What kind of incident? e.g. dirty kitchen" class="mt-2 w-full px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" />` : ''}
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="inc-date" type="date" value="${draft.date}" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                    <input id="inc-time" type="text" value="${draft.time}" placeholder="Time (e.g. 14:52)" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono" />
+                  </div>
+
+                  <div>
+                    <div class="font-medium mb-1">2. What happened? (Autofill snippets)</div>
+                    <div class="flex flex-wrap gap-1.5 mb-2">
+                      ${['Suspicious person', 'Trespass', 'Alarm activation', 'Damage to property', 'Medical', 'Fire', 'Vehicle', 'Abuse / threat'].map(sn => `
+                        <button type="button" data-inc-snippet="${sn}" class="inc-snippet-btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[11px]">${sn}</button>
+                      `).join('')}
+                    </div>
+                    <textarea id="inc-desc" rows="2" placeholder="Describe incident & actions taken..." class="w-full px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">${draft.desc}</textarea>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="inc-inv-name" type="text" value="${draft.involvedName}" placeholder="Who was involved (names / description)" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                    <input id="inc-inv-role" type="text" value="${draft.involvedRole}" placeholder="Role (witness, offender, injured...)" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                    <input id="inc-contact" type="text" value="${draft.contactName}" placeholder="Resident / contact name (optional)" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                    <input id="inc-loc" type="text" value="${draft.locationOnSite}" placeholder="Location on site (optional)" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" id="inc-photo-btn" class="px-3 py-1.5 rounded-lg border ${draft.photoAttached ? 'bui-chip-lime border-transparent' : 'bg-[var(--card)] border-[var(--border)]'}">${draft.photoAttached ? '✓ Evidence Photo Attached' : '📷 Add photo'}</button>
+                    <input id="inc-sign-input" type="text" value="${draft.signature}" placeholder="Add signature (type full name)..." class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" />
+                    <label class="inline-flex items-center gap-1.5"><input id="inc-sr-check" type="checkbox" ${draft.addedToSr ? 'checked' : ''} /> Added to SR (Site Report)</label>
+                    <button type="button" id="inc-submit-btn" class="boardui-btn-primary px-4 py-1.5 rounded-lg font-semibold ml-auto">Review &amp; send</button>
+                  </div>
+
+                  ${state.portalIncidentsList.length ? `
+                    <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+                      <div class="font-semibold">Submitted This Shift (${state.portalIncidentsList.length})</div>
+                      ${state.portalIncidentsList.map(i => `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)]"><strong>${i.type}</strong> (${i.date} ${i.time}) — ${i.desc} ${i.addedToSr ? '<span class="bui-chip bui-chip-blue ml-1">Added to SR</span>' : ''}</div>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              ${sv === 'history' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold">Timesheet, History of Jobs Worked &amp; Earnings</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${['This week', 'This month', 'Last month', '3 months', 'Custom'].map(r => `
+                        <button type="button" data-hist-range="${r}" class="hist-range-btn px-2.5 py-1 rounded-lg border ${state.portalHistoryRange === r ? 'boardui-btn-primary border-transparent' : 'bg-[var(--card)] border-[var(--border)]'}">${r}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                    <div><strong>Range: ${state.portalHistoryRange}</strong> · ${taker.totalHoursWorked}h total · ${(taker.workHistory || []).length} shifts logged · <strong>${gbp(taker.totalEarningsGbp)}</strong></div>
+                    <div class="flex gap-1.5">
+                      ${['All', 'Completed', 'Upcoming', 'Cancelled'].map(st => `
+                        <button type="button" data-hist-status="${st}" class="hist-status-btn px-2.5 py-1 rounded-lg border ${state.portalHistoryStatus === st ? 'bui-chip-blue border-transparent' : 'bg-[var(--content)] border-[var(--border)]'}">${st}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    ${(taker.workHistory || []).filter(h => state.portalHistoryStatus === 'All' || normMatch(h.status, state.portalHistoryStatus)).map(h => {
+                      const hBrk = getShiftBreakInfo(null, h.hours);
+                      return `
+                      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+                        <div>
+                          <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
+                          <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
+                          <div class="mt-1">${hBrk.badgeHtml}</div>
                         </div>
-                      `;
-                      }).join('')}
+                        <div class="text-right">
+                          <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
+                          ${statusBadge(h.status)}
+                        </div>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'profile-qr' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] flex flex-col sm:flex-row items-center gap-5">
+                  <div class="p-4 rounded-2xl bg-white text-black border border-[var(--border)] shrink-0">
+                    <svg width="112" height="112" viewBox="0 0 24 24" fill="currentColor" aria-label="Worker Profile QR">
+                      <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm3 0h4v2h-4v-2zm-3 3h3v4h-3v-4zm4 2h3v2h-3v-2zm-2 1h2v1h-2v-1z"/>
+                    </svg>
+                  </div>
+                  <div class="space-y-2">
+                    <h3 class="text-sm font-semibold">My Profile QR — ${taker.name} (${taker.id})</h3>
+                    <p class="text-[var(--muted-foreground)]">Ask a client or supervisor to scan this code. It opens your live verification profile: name, SIA/KYC badge, duty schedule, assigned site and photo.</p>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" class="qr-action-btn px-3 py-1.5 rounded-lg boardui-btn-primary" data-qr-act="Copied public verification link">Copy link</button>
+                      <button type="button" class="qr-action-btn px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" data-qr-act="Opened share sheet for profile link">Share link</button>
+                      <button type="button" class="qr-action-btn px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]" data-qr-act="Exported QR image card">Share image</button>
+                      <button type="button" data-taker-view="settings" class="taker-nav-btn px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">Open profile</button>
                     </div>
                   </div>
                 </div>
-              </div>
+              ` : ''}
+
+              ${sv === 'settings' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  <h3 class="text-sm font-semibold">Settings, Permissions &amp; Offline Sync Readiness</h3>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+                      <div class="font-semibold">Preferences &amp; Permissions Audit (All good)</div>
+                      <label class="flex items-center justify-between gap-2 cursor-pointer">
+                        <span>Share photos after taking them</span>
+                        <input id="setting-share-photos" type="checkbox" ${state.portalSharePhotosAfterCapture ? 'checked' : ''} />
+                      </label>
+                      <div class="text-[11px] text-[#22c55e] space-y-0.5">
+                        <div>✓ Location: Allow all the time</div>
+                        <div>✓ GPS switched on · Battery unrestricted</div>
+                        <div>✓ Notifications · Alarms &amp; reminders · Physical activity</div>
+                      </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+                      <div class="font-semibold">Offline &amp; Storage</div>
+                      <div>✓ <strong>Everything is uploaded</strong> (check calls, NFC, E-DOLB, incidents &amp; visitors synced)</div>
+                      <div>✓ <strong>Offline sign-in ready</strong> (Saved ${state.portalOfflineSavedAt})</div>
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" id="setting-clear-cache" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Clear saved data</button>
+                        <button type="button" id="setting-report-problem" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">Report a problem</button>
+                        <button type="button" id="setting-delete-acct" class="px-2.5 py-1 rounded-lg boardui-btn-danger">Delete my account</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${sv === 'bidding' || sv === 'calendar' || sv === 'documents' || sv === 'availability' || sv === 'messages' || sv === 'news' || sv === 'notices' ? `
+                <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
+                  ${sv === 'bidding' ? `
+                    <h3 class="text-sm font-semibold">Bidding — Open Shifts to Claim</h3>
+                    ${openJobs.filter(j => j.status === 'Open').map(j => `<div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex justify-between items-center"><div><div class="font-medium">${j.title} (${j.postcode})</div><div class="text-[var(--muted-foreground)]">${j.date} · ${j.shift} · ${gbp(j.rateGbp)}</div></div><button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-3 py-1.5 rounded-lg">Claim / Bid Shift</button></div>`).join('')}
+                  ` : sv === 'calendar' ? `
+                    <h3 class="text-sm font-semibold">Calendar — Your Month at a Glance</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${state.jobs.map(j => `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)]"><div class="font-mono font-semibold">${j.date}</div><div>${j.title}</div><div class="text-[var(--muted-foreground)]">${j.shift}</div></div>`).join('')}</div>
+                  ` : sv === 'documents' ? `
+                    <h3 class="text-sm font-semibold">Documents — KYC, SIA Badge, RTW &amp; Site Policies</h3>
+                    <div class="space-y-1.5">${['Government Photo ID (Verified)', 'Home Office Right-to-Work Share Code (Verified)', '16-Digit SIA Licence Badge (Verified)', 'H&S + COSHH Induction Certificate (Completed)'].map(d => `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">✓ ${d}</div>`).join('')}</div>
+                  ` : sv === 'availability' ? `
+                    <h3 class="text-sm font-semibold">Availability — Leave &amp; Free Days</h3>
+                    <div>Green Availability is currently <strong>${taker.availableNow ? 'ON (Visible in ' + taker.borough + ')' : 'OFF'}</strong>.</div>
+                    <div>Booked Leave Days: ${state.portalLeaveDays.join(', ')} · Free Days: Weekends &amp; Night Cover eligible (11h rest checked).</div>
+                  ` : sv === 'messages' ? `
+                    <h3 class="text-sm font-semibold">Messages — Office, Control Room &amp; Groups</h3>
+                    ${state.portalGroupMessages.map(m => `<div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)]"><div class="flex justify-between text-[11px] text-[var(--muted-foreground)]"><strong>${m.sender}</strong><span>${m.time}</span></div><div>${m.text}</div></div>`).join('')}
+                  ` : sv === 'news' ? `
+                    <h3 class="text-sm font-semibold">Industry &amp; Compliance News</h3>
+                    ${state.portalNews.map(n => `<div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-1"><div class="flex justify-between text-[11px] text-[var(--muted-foreground)]"><span>${n.source}</span><span>${n.time}</span></div><div class="font-semibold">${n.title}</div><div>${n.summary}</div></div>`).join('')}
+                  ` : `
+                    <h3 class="text-sm font-semibold">Office Notices &amp; Alerts</h3>
+                    ${state.portalNotices.map(n => `<div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex justify-between items-center"><div><div class="font-semibold">${n.title}</div><div class="text-[var(--muted-foreground)]">${n.text}</div></div><span class="text-[11px] text-[var(--muted-foreground)]">${n.time}</span></div>`).join('')}
+                  `}
+                </div>
+              ` : ''}
             </div>
+            `;
+            })()}
           `}
         </div>
       `;
@@ -4741,7 +5269,401 @@
           renderAll();
         };
       }
-      const panicBtn = document.getElementById('portal-panic-btn');
+      const threatSel = document.getElementById('ctrl-threat-select');
+      if (threatSel) {
+        threatSel.onchange = e => {
+          state.threatLevel = e.target.value;
+          state.controllerUpdatesFeed.unshift({
+            id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: 'Alex Morgan', job: 'PLATFORM',
+            type: 'Threat Level Updated', note: `Platform & Control Room Threat Level set to ${state.threatLevel}.`, time: 'Just now'
+          });
+          showToast(`Threat Level updated to ${state.threatLevel}`);
+          renderAll();
+        };
+      }
+
+      document.querySelectorAll('.taker-nav-btn').forEach(btn => {
+        btn.onclick = () => {
+          const prevView = state.portalTakerSubView;
+          const nextView = btn.dataset.takerView;
+          state.portalTakerSubView = nextView;
+          state.portalDrawerOpen = false;
+          if (prevView === 'incidents' && nextView !== 'incidents' && (state.portalIncidentDraft.desc || state.portalIncidentDraft.involvedName)) {
+            showToast('Draft kept. Open Report incident to continue.');
+          }
+          renderAll();
+        };
+      });
+      const drawerToggle = document.getElementById('taker-drawer-toggle');
+      if (drawerToggle) drawerToggle.onclick = () => { state.portalDrawerOpen = !state.portalDrawerOpen; renderAll(); };
+      const refreshBtn = document.getElementById('taker-refresh-btn');
+      if (refreshBtn) refreshBtn.onclick = () => { state.portalOfflineQueueCount = 0; showToast('Everything is uploaded & synced'); renderAll(); };
+
+      const openLocationShareModal = () => {
+        const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+        openModal(`Share my location — ${taker.name}`, `
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="font-semibold">Live GPS Coordinates Ready</div>
+              <div class="text-[var(--muted-foreground)] font-mono mt-0.5">${taker.city} · ${taker.postcode} (51.4282° N, 0.1276° W)</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="loc-send-office" class="boardui-btn-primary px-3.5 py-2 rounded-lg font-medium">Send to office</button>
+              <button type="button" id="loc-send-sms" class="boardui-btn-secondary px-3.5 py-2 rounded-lg font-medium">Send by SMS</button>
+              <button type="button" id="loc-open-maps" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium">Open in Maps</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('loc-send-office').onclick = () => {
+          state.controllerUpdatesFeed.unshift({ id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode, type: 'Location Shared', note: `${taker.name} shared live GPS location with Control Room.`, time: 'Just now' });
+          closeModal(); showToast('Location sent to Control Room office'); renderAll();
+        };
+        document.getElementById('loc-send-sms').onclick = () => { closeModal(); showToast(`SMS location link prepared for ${taker.controller} (${taker.postcode})`); };
+        document.getElementById('loc-open-maps').onclick = () => { closeModal(); showToast(`Opened ${taker.postcode} directions in Maps`); };
+      };
+      ['taker-location-modal-btn', 'taker-quick-location', 'taker-quick-location-2', 'taker-navigate-site-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = openLocationShareModal;
+      });
+
+      const openCallOfficeModal = () => {
+        const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+        openModal('Call Control Room Office', `
+          <div class="space-y-3">
+            <div>Control Room Direct Line: <strong class="font-mono">01384 732247</strong> (Assigned Controller: ${taker.controller})</div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="confirm-call-office" class="boardui-btn-primary px-4 py-2 rounded-lg font-medium">📞 Dial Office &amp; Log Call</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('confirm-call-office').onclick = () => {
+          state.controllerUpdatesFeed.unshift({ id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.id, type: 'Worker Called Office', note: `${taker.name} placed call to Control Room (01384 732247).`, time: 'Just now' });
+          closeModal(); showToast('Call logged with Control Room'); renderAll();
+        };
+      };
+      ['taker-call-office-btn', 'taker-quick-call'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = openCallOfficeModal;
+      });
+
+      const openHoldSosModal = () => {
+        const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+        let holdTimer = null;
+        openModal('Emergency SOS — Press & Hold to Send', `
+          <div class="space-y-3">
+            <p class="text-[var(--muted-foreground)]">Your control room is alerted immediately with your current location. <strong>Press and hold</strong> the button below (or hold 1.2s) to send, so it cannot go off by accident.</p>
+            <div class="p-3 rounded-xl bg-[#dc2626]/10 border border-[#ef4444]/40 text-xs">
+              Worker: <strong>${taker.name} (${taker.id})</strong> · Phone: <span class="font-mono">${taker.phone}</span> · Postcode: <span class="font-mono">${taker.postcode}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="sos-hold-btn" class="boardui-btn-danger px-4 py-2.5 rounded-xl font-semibold flex-1">Hold to send SOS (1.2s)</button>
+              <button type="button" id="sos-instant-test" class="px-3 py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs">Simulate Hold Complete</button>
+            </div>
+            <div id="sos-hold-status" class="text-[11px] text-[var(--muted-foreground)]">Press and hold button to trigger SOS alert.</div>
+          </div>
+        `);
+        const triggerSos = () => {
+          state.safetyIncidents.unshift({
+            id: `SAFE-${103 + state.safetyIncidents.length}`, type: 'SOS PANIC ALERT',
+            reporter: `${taker.name} (Job Taker)`, job: 'URGENT',
+            detail: `Hold-to-Send SOS triggered from ${taker.city} (${taker.postcode}) — Controller immediate call dispatched.`, time: 'Just now', status: 'Escalated'
+          });
+          state.controllerUpdatesFeed.unshift({
+            id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: 'SOS-ALERT',
+            type: 'Panic Escalation', note: `URGENT Hold-to-Send SOS triggered by ${taker.name} (${taker.phone}, ${taker.postcode})!`, time: 'Just now'
+          });
+          state.notificationsUnread = true;
+          closeModal();
+          showToast(`SOS ALERT dispatched to ${taker.controller}!`);
+          renderAll();
+        };
+        const holdBtn = document.getElementById('sos-hold-btn');
+        const statusEl = document.getElementById('sos-hold-status');
+        holdBtn.onpointerdown = () => {
+          statusEl.textContent = 'Holding... keep pressed to send SOS...';
+          holdTimer = setTimeout(triggerSos, 1200);
+        };
+        const cancelHold = () => {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; statusEl.textContent = 'Released early — SOS cancelled to prevent accidental trigger.'; }
+        };
+        holdBtn.onpointerup = cancelHold;
+        holdBtn.onpointerleave = cancelHold;
+        document.getElementById('sos-instant-test').onclick = triggerSos;
+      };
+      ['portal-panic-btn', 'portal-panic-btn-menu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = openHoldSosModal;
+      });
+
+      document.querySelectorAll('#taker-start-shift-btn').forEach(btn => {
+        btn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          let chosenReason = 'I am on site now';
+          openModal(`Start Shift — Off-Site / Book-On Selfie (${taker.name})`, `
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <div class="font-semibold">We could not confirm you are on site (Geofence Check)</div>
+                <div class="text-[var(--muted-foreground)] mt-0.5">Take a selfie with your face &amp; SIA/ID badge in good light (time &amp; location stamped for the office). Select a reason:</div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${['I am on site now', 'Running late, on my way', 'Location not picking up', 'Other'].map((r, idx) => `
+                  <button type="button" data-reason="${r}" class="bookon-reason-btn px-2.5 py-1 rounded-lg border text-xs ${idx === 0 ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'}">${r}</button>
+                `).join('')}
+              </div>
+              <input id="bookon-note" type="text" maxlength="160" placeholder="Optional note for office (0/160)" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]" />
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-dashed border-[var(--border)] text-xs space-y-1">
+                <div class="font-semibold text-[#22c55e]">📷 Happy with this selfie? (Stamp Preview)</div>
+                <div>Watermarked: <span class="font-mono">${new Date().toISOString().slice(0, 16).replace('T', ' ')} · ${taker.postcode} · Face + SIA Badge Verified</span></div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="bookon-confirm-btn" class="boardui-btn-primary px-4 py-2 rounded-lg font-semibold">Use photo and start shift</button>
+              </div>
+            </div>
+          `);
+          document.querySelectorAll('.bookon-reason-btn').forEach(rb => {
+            rb.onclick = () => {
+              chosenReason = rb.dataset.reason;
+              document.querySelectorAll('.bookon-reason-btn').forEach(x => {
+                x.className = `bookon-reason-btn px-2.5 py-1 rounded-lg border text-xs ${x === rb ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'}`;
+              });
+            };
+          });
+          document.getElementById('bookon-confirm-btn').onclick = () => {
+            const note = document.getElementById('bookon-note').value.trim();
+            const fullReason = note ? `${chosenReason}: ${note}` : chosenReason;
+            state.portalOnShift = true;
+            state.portalTakerSubView = 'on-shift';
+            state.portalBookOnInfo = {
+              reason: fullReason,
+              stamp: `${new Date().toISOString().slice(0, 16).replace('T', ' ')} · ${taker.postcode}`
+            };
+            state.controllerUpdatesFeed.unshift({
+              id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode,
+              type: 'Shift Started (Selfie Stamp)', note: `${taker.name} booked on with watermarked SIA selfie (${fullReason}).`, time: 'Just now'
+            });
+            closeModal();
+            showToast('You are on shift! Watermarked selfie uploaded to Control Room.');
+            renderAll();
+          };
+        };
+      });
+
+      const finishShiftBtn = document.getElementById('taker-finish-shift-btn');
+      if (finishShiftBtn) {
+        finishShiftBtn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          openModal('Finish your shift?', `
+            <div class="space-y-3">
+              <p class="text-[var(--muted-foreground)]">Your shift is scheduled until 23:00. Booking off early is recorded for your office and stops live location sharing.</p>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="stay-on-shift-btn" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium">Stay on shift</button>
+                <button type="button" id="confirm-finish-early-btn" class="boardui-btn-danger px-4 py-2 rounded-lg font-semibold">Finish early</button>
+              </div>
+            </div>
+          `);
+          document.getElementById('stay-on-shift-btn').onclick = closeModal;
+          document.getElementById('confirm-finish-early-btn').onclick = () => {
+            state.portalOnShift = false;
+            state.portalTakerSubView = 'home';
+            state.controllerUpdatesFeed.unshift({
+              id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode,
+              type: 'Booked Off Early', note: `${taker.name} finished shift early and stopped control-room location sharing.`, time: 'Just now'
+            });
+            closeModal();
+            showToast('Booked off shift (recorded for office)');
+            renderAll();
+          };
+        };
+      }
+
+      const manualCcBtn = document.getElementById('taker-manual-checkcall-btn');
+      if (manualCcBtn) {
+        manualCcBtn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          const nowT = new Date().toTimeString().slice(0, 5);
+          state.portalCheckCalls.unshift({ id: `CC-${state.portalCheckCalls.length + 1}`, label: 'Manual Check Call (Photo Stamped)', time: nowT, status: 'Completed' });
+          state.controllerUpdatesFeed.unshift({ id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode, type: 'Check Call Photo', note: `${taker.name} submitted manual check-call photo at ${nowT}.`, time: 'Just now' });
+          showToast(state.portalSharePhotosAfterCapture ? 'Check-call photo uploaded + share sheet opened' : 'Manual check-call photo uploaded');
+          renderAll();
+        };
+      }
+      document.querySelectorAll('.complete-cc-btn').forEach(btn => {
+        btn.onclick = () => {
+          const cc = state.portalCheckCalls.find(c => c.id === btn.dataset.completeCc);
+          if (cc) cc.status = 'Completed';
+          showToast(state.portalSharePhotosAfterCapture ? 'Check-call photo uploaded + share sheet opened' : 'Check-call photo uploaded');
+          renderAll();
+        };
+      });
+
+      const nfcStart = document.getElementById('taker-nfc-start-btn');
+      if (nfcStart) nfcStart.onclick = () => { state.portalPatrolRunning = true; state.portalPatrolStartedAt = new Date().toTimeString().slice(0, 5); state.portalPatrolScannedCount = 0; showToast('NFC patrol started'); renderAll(); };
+      const nfcScan = document.getElementById('taker-nfc-scan-btn');
+      if (nfcScan) {
+        nfcScan.onclick = () => {
+          const n = state.portalNfcTags.length + 1;
+          state.portalPatrolScannedCount += 1;
+          state.portalNfcTags.unshift({ tag: `NFC Checkpoint #${n} — Perimeter Door`, time: new Date().toTimeString().slice(0, 5) });
+          showToast(`Scanned NFC Checkpoint #${n}`);
+          renderAll();
+        };
+      }
+      const nfcComp = document.getElementById('taker-nfc-complete-btn');
+      if (nfcComp) {
+        nfcComp.onclick = () => {
+          if (state.portalPatrolScannedCount === 0) {
+            state.portalPatrolRunning = false;
+            showToast('No tags were scanned in this patrol, so nothing was recorded.');
+            renderAll();
+            return;
+          }
+          state.portalPatrolRunning = false;
+          showToast(`Patrol completed (${state.portalPatrolScannedCount} NFC tags synced to office)`);
+          renderAll();
+        };
+      }
+
+      const qrTorch = document.getElementById('taker-qr-torch-btn');
+      if (qrTorch) qrTorch.onclick = () => { state.portalQrTorch = !state.portalQrTorch; renderAll(); };
+      const qrScan = document.getElementById('taker-qr-scan-btn');
+      if (qrScan) {
+        qrScan.onclick = () => {
+          const n = state.portalQrScans.length + 1;
+          state.portalQrScans.unshift({ checkpoint: `QR Bay Gate #${n} Verified`, time: new Date().toTimeString().slice(0, 5) });
+          showToast(`QR Checkpoint #${n} recorded`);
+          renderAll();
+        };
+      }
+
+      const visAdd = document.getElementById('vis-add-btn');
+      if (visAdd) {
+        visAdd.onclick = () => {
+          const name = document.getElementById('vis-name').value.trim();
+          const comp = document.getElementById('vis-company').value.trim();
+          const vtype = document.getElementById('vis-type').value;
+          if (!name) { showToast('Enter visitor name'); return; }
+          state.portalVisitors.unshift({ id: `VIS-${state.portalVisitors.length + 1}`, name, company: comp || vtype, type: vtype, timeIn: new Date().toTimeString().slice(0, 5), timeOut: null });
+          showToast(`${name} logged as ${vtype}`);
+          renderAll();
+        };
+      }
+      document.querySelectorAll('.vis-checkout-btn').forEach(btn => {
+        btn.onclick = () => {
+          const v = state.portalVisitors.find(x => x.id === btn.dataset.visOut);
+          if (v) v.timeOut = new Date().toTimeString().slice(0, 5);
+          showToast(`${v ? v.name : 'Visitor'} checked out`);
+          renderAll();
+        };
+      });
+
+      document.querySelectorAll('.edolb-tpl-btn').forEach(btn => {
+        btn.onclick = () => {
+          const ta = document.getElementById('edolb-text');
+          if (ta) ta.value = btn.dataset.edolbTpl;
+        };
+      });
+      const edolbSub = document.getElementById('edolb-submit-btn');
+      if (edolbSub) {
+        edolbSub.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          const text = document.getElementById('edolb-text').value.trim();
+          const start = document.getElementById('edolb-start').value.trim() || new Date().toTimeString().slice(0, 5);
+          const end = document.getElementById('edolb-end').value.trim() || 'Ongoing';
+          if (!text) { showToast('Enter an E-DOLB occurrence entry'); return; }
+          state.portalEdolbEntries.unshift({ id: `LOG-${state.portalEdolbEntries.length + 1}`, start, end, text, author: taker.name });
+          state.controllerUpdatesFeed.unshift({ id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode, type: 'E-DOLB Entry', note: `${taker.name}: ${text}`, time: 'Just now' });
+          showToast('E-DOLB entry logged (visible to office)');
+          renderAll();
+        };
+      }
+      const srBtn = document.getElementById('edolb-site-review-btn');
+      if (srBtn) {
+        srBtn.onclick = () => {
+          const existing = state.portalSiteReview || { handoverNotes: '', visitedBy: '' };
+          openModal('Site Review (1 Per Shift Handover)', `
+            <div class="space-y-3">
+              <div><label class="block text-[var(--muted-foreground)] mb-1">Handover notes (0/2000) *</label><textarea id="sr-notes" rows="3" maxlength="2000" placeholder="What the next guard needs to know..." class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">${existing.handoverNotes}</textarea></div>
+              <div><label class="block text-[var(--muted-foreground)] mb-1">Site visited by (0/120)</label><input id="sr-visited" type="text" maxlength="120" value="${existing.visitedBy}" placeholder="Name of supervisor / visitor, or None" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]" /></div>
+              <div class="flex justify-end"><button type="button" id="sr-save-btn" class="boardui-btn-primary px-4 py-1.5 rounded-lg font-medium">Save review</button></div>
+            </div>
+          `);
+          document.getElementById('sr-save-btn').onclick = () => {
+            const notes = document.getElementById('sr-notes').value.trim();
+            if (!notes) { showToast('Enter handover notes'); return; }
+            state.portalSiteReview = { handoverNotes: notes, visitedBy: document.getElementById('sr-visited').value.trim(), time: new Date().toTimeString().slice(0, 5) };
+            closeModal(); showToast('Shift Site Review saved'); renderAll();
+          };
+        };
+      }
+
+      document.querySelectorAll('.inc-type-btn').forEach(btn => {
+        btn.onclick = () => { state.portalIncidentDraft.type = btn.dataset.incType; renderAll(); };
+      });
+      document.querySelectorAll('.inc-snippet-btn').forEach(btn => {
+        btn.onclick = () => {
+          const s = btn.dataset.incSnippet;
+          state.portalIncidentDraft.desc = `${s} observed on site. Action taken: challenged / monitored / reported to office.`;
+          renderAll();
+        };
+      });
+      const incPhoto = document.getElementById('inc-photo-btn');
+      if (incPhoto) incPhoto.onclick = () => { state.portalIncidentDraft.photoAttached = !state.portalIncidentDraft.photoAttached; renderAll(); };
+      const incBind = (id, key) => { const el = document.getElementById(id); if (el) el.oninput = e => { state.portalIncidentDraft[key] = e.target.value; }; };
+      incBind('inc-date', 'date'); incBind('inc-time', 'time'); incBind('inc-desc', 'desc'); incBind('inc-custom-type', 'customType');
+      incBind('inc-inv-name', 'involvedName'); incBind('inc-inv-role', 'involvedRole');
+      incBind('inc-contact', 'contactName'); incBind('inc-loc', 'locationOnSite'); incBind('inc-sign-input', 'signature');
+      const incSr = document.getElementById('inc-sr-check');
+      if (incSr) incSr.onchange = e => { state.portalIncidentDraft.addedToSr = e.target.checked; };
+      const incClear = document.getElementById('inc-clear-draft-btn');
+      if (incClear) {
+        incClear.onclick = () => {
+          state.portalIncidentDraft = { type: 'Key lost', customType: '', date: '2026-11-27', time: '14:52', desc: '', involvedName: '', involvedRole: '', contactName: '', locationOnSite: '', photoAttached: false, signature: '', addedToSr: false };
+          showToast('Incident draft cleared'); renderAll();
+        };
+      }
+      const incSubmit = document.getElementById('inc-submit-btn');
+      if (incSubmit) {
+        incSubmit.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          const d = state.portalIncidentDraft;
+          if (!d.desc.trim()) { showToast('Describe what happened before sending'); return; }
+          state.portalIncidentsList.unshift({ ...d });
+          state.safetyIncidents.unshift({
+            id: `SAFE-${103 + state.safetyIncidents.length}`, type: `Incident: ${d.type}`,
+            reporter: `${taker.name} (Job Taker)`, job: taker.postcode,
+            detail: `${d.desc}${d.signature ? ` [Signed: ${d.signature}]` : ''}${d.addedToSr ? ' [Added to SR]' : ''}`, time: d.time || 'Just now', status: 'Under Controller Review'
+          });
+          state.controllerUpdatesFeed.unshift({
+            id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode,
+            type: `Incident: ${d.type}`, note: `${taker.name} submitted Incident Report (${d.type}): ${d.desc}`, time: 'Just now'
+          });
+          state.portalIncidentDraft = { type: 'Key lost', customType: '', date: '2026-11-27', time: '14:52', desc: '', involvedName: '', involvedRole: '', contactName: '', locationOnSite: '', photoAttached: false, signature: '', addedToSr: false };
+          showToast('Incident report sent to Control Room & office');
+          renderAll();
+        };
+      }
+
+      document.querySelectorAll('.hist-range-btn').forEach(btn => {
+        btn.onclick = () => { state.portalHistoryRange = btn.dataset.histRange; renderAll(); };
+      });
+      document.querySelectorAll('.hist-status-btn').forEach(btn => {
+        btn.onclick = () => { state.portalHistoryStatus = btn.dataset.histStatus; renderAll(); };
+      });
+      document.querySelectorAll('.qr-action-btn').forEach(btn => {
+        btn.onclick = () => showToast(btn.dataset.qrAct);
+      });
+      const sharePhotoChk = document.getElementById('setting-share-photos');
+      if (sharePhotoChk) sharePhotoChk.onchange = e => { state.portalSharePhotosAfterCapture = e.target.checked; showToast(`Share photos after taking them: ${e.target.checked ? 'ON' : 'OFF'}`); };
+      const clearCacheBtn = document.getElementById('setting-clear-cache');
+      if (clearCacheBtn) clearCacheBtn.onclick = () => showToast('Cleared local offline cache (synced server data safe)');
+      const repProbBtn = document.getElementById('setting-report-problem');
+      if (repProbBtn) repProbBtn.onclick = () => showToast('Diagnostics & app version sent to Control Room support');
+      const delAcctBtn = document.getElementById('setting-delete-acct');
+      if (delAcctBtn) delAcctBtn.onclick = () => showToast('Account deletion request queued for Admin confirmation');
+      const logoutBtn = document.getElementById('taker-logout-btn');
+      if (logoutBtn) logoutBtn.onclick = () => { state.portalDrawerOpen = false; showToast('Signed out from worker portal preview'); renderAll(); };
+
+      const panicBtn = null;
       if (panicBtn) {
         panicBtn.onclick = () => {
           const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
