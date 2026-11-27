@@ -411,6 +411,11 @@
       portalGiverId: 'JG-201',
       portalTakerId: 'JT-501',
       portalJobSearch: '',
+      workerNotifications: [
+        { id: 'WN-1', tag: 'Borough / Council Queue', title: 'Cleaning & Security Shifts in Queue', text: 'Shifts are waiting for your service in Birmingham City Council & Trafford Council queue — please turn on your green availability to accept.', time: 'Just now', action: 'enable-green' },
+        { id: 'WN-2', tag: 'Weekly & Monthly Availability', title: 'Are You Free Next Week / Next Month / Mon–Sun?', text: 'Are you free next week, next month, or on Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday? Open the app or website and book your shifts now.', time: '18 mins ago', action: 'browse-shifts' },
+        { id: 'WN-3', tag: 'Urgent Night Shift Today', title: 'Are You Free for Night Shift Today?', text: 'We need your help covering a night shift today (20:00–06:00). Please help by booking the shift now (subject to 11h daily rest compliance).', time: '1 hr ago', action: 'browse-shifts' }
+      ],
       sidebarCollapsed: false,
       mobileNavOpen: false,
       navQuery: '',
@@ -635,7 +640,7 @@
           city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B4 6AA', emergencyName: 'Grace Okafor (Spouse)', emergencyPhone: '+44 7700 900118',
           photoIdType: 'British / Irish Passport', rtwType: 'British / Irish Passport (IDVT)', rtwRef: 'UKP-8841209', rtwExpiry: 'No Expiry',
           licenceRef: '1028 4491 7720 1104', licenceExpiry: '2028-03-31', dbsStatus: 'Basic DBS (2026-05)', controller: 'Sophie Turner',
-          docsStatus: 'Verified', activeShifts: 3, completed: 48, totalHoursWorked: 418, totalEarningsGbp: 8760, joined: '2026-05-14',
+          docsStatus: 'Verified', availableNow: true, lastShiftEnd: '2026-11-27 06:00', activeShifts: 3, completed: 48, totalHoursWorked: 418, totalEarningsGbp: 8760, joined: '2026-05-14',
           workHistory: [
             { id: 'JOB-8821', title: 'Night Gate Security — Trafford Park', site: 'Manchester M17 1AB', date: '2026-11-26', hours: 10, earningsGbp: 210, status: 'Active' },
             { id: 'JOB-8790', title: 'Industrial Estate Gatehouse', site: 'Birmingham B4 6AA', date: '2026-11-22', hours: 8, earningsGbp: 168, status: 'Completed' },
@@ -655,7 +660,7 @@
           city: 'Leeds', borough: 'Leeds City Council', postcode: 'LS10 1JQ', emergencyName: 'Arjun Nair (Brother)', emergencyPhone: '+44 7700 900810',
           photoIdType: 'eVisa / BRP', rtwType: 'Home Office Share Code', rtwRef: 'W7K-92M-4PQ', rtwExpiry: '2028-09-15',
           licenceRef: 'COSHH-2026-881', licenceExpiry: '2027-09-12', dbsStatus: 'Basic DBS (2026-02)', controller: 'Liam Walsh',
-          docsStatus: 'Verified', activeShifts: 5, completed: 62, totalHoursWorked: 284, totalEarningsGbp: 6940, joined: '2026-03-09',
+          docsStatus: 'Verified', availableNow: true, lastShiftEnd: '2026-11-26 22:00', activeShifts: 5, completed: 62, totalHoursWorked: 284, totalEarningsGbp: 6940, joined: '2026-03-09',
           workHistory: [
             { id: 'JOB-8820', title: 'Office Deep Clean — Floor 4–6', site: 'London EC2A 4NE', date: '2026-11-26', hours: 4, earningsGbp: 120, status: 'Active' },
             { id: 'JOB-8788', title: 'Corporate Lounge Sanitisations', site: 'Leeds LS10 1JQ', date: '2026-11-21', hours: 5, earningsGbp: 145, status: 'Completed' }
@@ -674,7 +679,7 @@
           city: 'London', borough: 'Islington Council', postcode: 'EC1V 9BP', emergencyName: 'Laura Bennett (Partner)', emergencyPhone: '+44 7700 900550',
           photoIdType: 'UK Photocard Driving Licence', rtwType: 'British / Irish Passport (IDVT)', rtwRef: 'UKP-3310884', rtwExpiry: 'No Expiry',
           licenceRef: '4490 1120 8832 0914', licenceExpiry: '2026-12-10', dbsStatus: 'Enhanced DBS (2025-11)', controller: 'Liam Walsh',
-          docsStatus: 'Pending Controller Check', activeShifts: 1, completed: 19, totalHoursWorked: 156, totalEarningsGbp: 3420, joined: '2026-09-02',
+          docsStatus: 'Pending Controller Check', availableNow: false, lastShiftEnd: '2026-11-27 03:00', activeShifts: 1, completed: 19, totalHoursWorked: 156, totalEarningsGbp: 3420, joined: '2026-09-02',
           workHistory: [
             { id: 'JOB-8819', title: 'Retail Atrium Guarding', site: 'Liverpool L1 8JQ', date: '2026-11-26', hours: 8, earningsGbp: 185, status: 'Assigned' },
             { id: 'JOB-8772', title: 'Old Street Lobby Night Shift', site: 'London EC1V 9BP', date: '2026-11-17', hours: 8, earningsGbp: 175, status: 'Completed' }
@@ -693,7 +698,7 @@
           city: 'Manchester', borough: 'Manchester City Council', postcode: 'M2 5DB', emergencyName: 'Yusuf Hassan (Father)', emergencyPhone: '+44 7700 900609',
           photoIdType: 'British / Irish Passport', rtwType: 'British / Irish Passport (IDVT)', rtwRef: 'UKP-7719302', rtwExpiry: 'No Expiry',
           licenceRef: 'CSCS-7712-90', licenceExpiry: '2028-01-20', dbsStatus: 'Basic DBS (2026-06)', controller: 'Sophie Turner',
-          docsStatus: 'Verified', activeShifts: 4, completed: 37, totalHoursWorked: 212, totalEarningsGbp: 5180, joined: '2026-06-21',
+          docsStatus: 'Verified', availableNow: true, lastShiftEnd: '2026-11-26 04:00', activeShifts: 4, completed: 37, totalHoursWorked: 212, totalEarningsGbp: 5180, joined: '2026-06-21',
           workHistory: [
             { id: 'JOB-8815', title: 'Post-Event Venue Cleaning', site: 'Birmingham B4 6AA', date: '2026-11-25', hours: 6, earningsGbp: 165, status: 'Completed' },
             { id: 'JOB-8781', title: 'Showroom Glass & Floor Deep Clean', site: 'Manchester M2 5DB', date: '2026-11-19', hours: 5, earningsGbp: 135, status: 'Completed' }
@@ -711,7 +716,7 @@
           city: 'Glasgow', borough: 'Glasgow City Council', postcode: 'G1 2FF', emergencyName: 'Fiona Reid (Mother)', emergencyPhone: '+44 7700 900321',
           photoIdType: 'UK Photocard Driving Licence', rtwType: 'British / Irish Passport (IDVT)', rtwRef: 'UKP-4410922', rtwExpiry: 'No Expiry',
           licenceRef: 'SIA-Pending', licenceExpiry: 'Pending Renewal', dbsStatus: 'Not Provided', controller: 'Liam Walsh',
-          docsStatus: 'More Info Requested', activeShifts: 0, completed: 11, totalHoursWorked: 92, totalEarningsGbp: 1940, joined: '2026-10-18',
+          docsStatus: 'More Info Requested', availableNow: false, lastShiftEnd: '2026-11-24 17:00', activeShifts: 0, completed: 11, totalHoursWorked: 92, totalEarningsGbp: 1940, joined: '2026-10-18',
           workHistory: [
             { id: 'JOB-8755', title: 'Glasgow Argyle Street Night Patrol', site: 'Glasgow G1 2FF', date: '2026-11-14', hours: 8, earningsGbp: 170, status: 'Completed' }
           ],
@@ -724,6 +729,19 @@
         }
       ],
       jobs: [
+        {
+          id: 'JOB-8823', title: 'Retail Lobby Security — Bullring Gate', giver: 'Metro Retail Group', giverContact: 'Claire Evans', creatorType: 'Company',
+          taker: 'Unassigned', takerDocs: 'N/A', controller: 'Sophie Turner',
+          site: '22 Exhibition Way, Bullring Quarter, Birmingham B4 6AA', city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B4 6AA', date: '2026-11-27', shift: '11:00–17:00',
+          peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Open (0 Applicants)', status: 'Open',
+          arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending', arrivalMethod: 'In-app Arrival + Photo',
+          description: 'Daytime lobby access support and contractor badge sign-in at Bullring Gate.',
+          requirements: 'SIA Door Supervisor badge; minimum 11h daily rest since prior shift required.',
+          contactInstructions: 'Report to Claire Evans at reception; postcode B4 6AA.',
+          rateGbp: 135, invoiceRef: 'Unbilled',
+          giverPhotos: 0, takerPhotos: 0, photos: [], calls: [], decisions: [],
+          timeline: [{ actor: 'Metro Retail Group', time: '2026-11-26 20:10', event: 'Day shift published for Birmingham City Council (B4 6AA)' }]
+        },
         {
           id: 'JOB-8822', title: 'Private Residence Event Security — Kensington', giver: 'Oliver Bennett (Individual)', giverContact: 'Oliver Bennett', creatorType: 'Individual',
           taker: 'Unassigned', takerDocs: 'N/A', controller: 'Liam Walsh',
@@ -1074,6 +1092,23 @@
       return { hours, hoursLabel, requiresBreak, minBreakMinutes, badgeHtml, shortText };
     }
 
+    function check11hRest(lastShiftEnd, jobDate, shiftStr) {
+      if (!lastShiftEnd || !jobDate || !shiftStr) return { blocked: false, restHours: null, nextEligibleTime: null };
+      const sm = String(shiftStr).match(/(\d{1,2}:\d{2})/);
+      if (!sm) return { blocked: false, restHours: null, nextEligibleTime: null };
+      const prevMs = Date.parse(String(lastShiftEnd).replace(' ', 'T') + ':00');
+      const startMs = Date.parse(`${jobDate}T${sm[1].padStart(5, '0')}:00`);
+      if (Number.isNaN(prevMs) || Number.isNaN(startMs)) return { blocked: false, restHours: null, nextEligibleTime: null };
+      const restHours = Math.round(((startMs - prevMs) / 3600000) * 10) / 10;
+      if (restHours >= 0 && restHours < 11) {
+        const eligible = new Date(prevMs + 11 * 3600000);
+        const pad = n => String(n).padStart(2, '0');
+        const nextEligibleTime = `${eligible.getFullYear()}-${pad(eligible.getMonth() + 1)}-${pad(eligible.getDate())} ${pad(eligible.getHours())}:${pad(eligible.getMinutes())}`;
+        return { blocked: true, restHours, nextEligibleTime };
+      }
+      return { blocked: false, restHours, nextEligibleTime: null };
+    }
+
     function statusBadge(status) {
       const s = status.toLowerCase();
       let cls = 'bui-chip-neutral';
@@ -1402,7 +1437,7 @@
       state.jobTakers.forEach(t => {
         const c = ensure(t.borough, t.city, t.postcode);
         c.totalWorkers += 1;
-        if (t.docsStatus === 'Verified') c.availableWorkers += 1;
+        if (t.docsStatus === 'Verified' && t.availableNow !== false) c.availableWorkers += 1;
       });
       state.jobGivers.forEach(g => {
         ensure(g.borough, g.city, g.postcode).jobGivers += 1;
@@ -2569,16 +2604,24 @@
                   ${t.name.split(' ').map(w => w[0]).slice(0, 2).join('')}
                 </span>
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <h2 class="text-base font-semibold">${t.name}</h2>
                     <span class="font-mono text-xs text-[var(--muted-foreground)]">${t.id}</span>
                     ${statusBadge(t.docsStatus)}
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${t.availableNow ? 'bg-[#16a34a]/15 text-[#22c55e] border border-[#22c55e]/40' : 'bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)]'}">
+                      <span class="w-2 h-2 rounded-full ${t.availableNow ? 'bg-[#22c55e]' : 'bg-[var(--muted-foreground)]'}"></span>
+                      ${t.availableNow ? 'Available Now (Green)' : 'Offline'}
+                    </span>
                   </div>
-                  <div class="text-xs text-[var(--muted-foreground)]">${t.trade} · Joined ${t.joined} · ${t.city} (${t.borough || '—'})</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${t.trade} · Joined ${t.joined} · ${t.city} (${t.borough || '—'}) · Last shift ended: <span class="font-mono">${t.lastShiftEnd || '—'}</span> (11h daily rest rule)</div>
                 </div>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button id="taker-toggle-avail-btn" type="button" class="px-3 py-2 rounded-[10px] font-medium inline-flex items-center gap-1.5 transition ${t.availableNow ? 'bg-[#16a34a] text-white hover:bg-[#15803d]' : 'bg-[var(--content)] border border-[var(--border)]'}">
+                <span class="w-2 h-2 rounded-full ${t.availableNow ? 'bg-white' : 'bg-[#22c55e]'}"></span>
+                ${t.availableNow ? 'Green ON' : 'Set Green ON'}
+              </button>
               <button id="taker-recheck-btn" type="button" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-medium hover:bg-[var(--secondary)] transition">
                 Request Controller Re-check
               </button>
@@ -2719,13 +2762,13 @@
 
       const takerBoroughs = [...new Set(state.jobTakers.map(t => t.borough).filter(Boolean))];
       const rows = state.jobTakers.filter(t =>
-        (state.takerFilter === 'all' || t.docsStatus === state.takerFilter) &&
+        (state.takerFilter === 'all' || (state.takerFilter === 'Available Now' ? (t.docsStatus === 'Verified' && t.availableNow) : t.docsStatus === state.takerFilter)) &&
         (state.takerBoroughFilter === 'all' || t.borough === state.takerBoroughFilter) &&
         normMatch(t.postcode, state.takerPostcodeFilter) &&
         normMatch(t.phone, state.takerPhoneFilter) &&
         (!state.takerSearch || normMatch(t.name, state.takerSearch) || normMatch(t.trade, state.takerSearch) || normMatch(t.city, state.takerSearch) || normMatch(t.borough, state.takerSearch) || normMatch(t.postcode, state.takerSearch) || normMatch(t.phone, state.takerSearch))
       );
-      const availableWorkersCount = rows.filter(t => t.docsStatus === 'Verified').length;
+      const availableWorkersCount = rows.filter(t => t.docsStatus === 'Verified' && t.availableNow).length;
       const hasTakerFilters = state.takerFilter !== 'all' || state.takerBoroughFilter !== 'all' || state.takerPostcodeFilter || state.takerPhoneFilter || state.takerSearch;
 
       return `
@@ -2734,14 +2777,17 @@
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                ${['all', 'Verified', 'Pending Controller Check', 'More Info Requested'].map(f => `
-                  <button data-taker-filter="${f}" class="taker-filter-btn px-3 py-1.5 rounded-[10px] border text-xs font-medium ${
+                ${['all', 'Available Now', 'Verified', 'Pending Controller Check', 'More Info Requested'].map(f => `
+                  <button data-taker-filter="${f}" class="taker-filter-btn px-3 py-1.5 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 ${
                     state.takerFilter === f ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
-                  }">${f === 'all' ? 'All' : f}</button>
+                  }">${f === 'Available Now' ? '<span class="w-2 h-2 rounded-full bg-[#22c55e]"></span>Available (Green)' : (f === 'all' ? 'All' : f)}</button>
                 `).join('')}
               </div>
-              <div class="flex flex-wrap items-center gap-3 text-xs">
-                <span class="text-[var(--muted-foreground)] tabular-nums" title="Doc 12: Raw worker IDs are restricted to authorised Controllers"><strong class="text-[var(--success)]">${availableWorkersCount}</strong>/${rows.length} available · IDs: Controller-only</span>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-[var(--muted-foreground)] tabular-nums" title="Doc 12: Raw worker IDs are restricted to authorised Controllers"><strong class="text-[#22c55e]">${availableWorkersCount}</strong>/${rows.length} green · IDs: Controller-only</span>
+                <button id="open-notify-takers-btn" type="button" class="boardui-btn-secondary px-3 py-1.5 rounded-[10px] font-medium shrink-0">
+                  Notify Workers
+                </button>
                 <button id="open-create-taker-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] font-medium hover:opacity-95 transition shrink-0">
                   + New Job Taker
                 </button>
@@ -2763,7 +2809,7 @@
                     <th class="py-2 pr-4 font-medium">Role / Trade</th>
                     <th class="py-2 pr-4 font-medium">City · Postcode</th>
                     <th class="py-2 pr-4 font-medium">Borough / Council</th>
-                    <th class="py-2 pr-4 font-medium">Verification</th>
+                    <th class="py-2 pr-4 font-medium">Status &amp; Availability</th>
                     <th class="py-2 pr-4 font-medium">Shifts</th>
                     <th class="py-2 font-medium text-right">Action</th>
                   </tr>
@@ -2772,7 +2818,10 @@
                   ${rows.length ? rows.map(t => `
                     <tr class="taker-row border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60 cursor-pointer" data-taker-id="${t.id}">
                       <td class="py-2.5 pr-4 whitespace-nowrap">
-                        <div class="font-medium text-[var(--link)]">${t.name}</div>
+                        <div class="font-medium text-[var(--link)] inline-flex items-center gap-1.5">
+                          <span class="w-2 h-2 rounded-full ${t.availableNow ? 'bg-[#22c55e]' : 'bg-[var(--muted-foreground)]/50'}" title="${t.availableNow ? 'Available Now (Green)' : 'Offline'}"></span>
+                          <span>${t.name}</span>
+                        </div>
                         <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${t.id} · ${t.phone}</div>
                       </td>
                       <td class="py-2.5 pr-4 whitespace-nowrap">${t.trade}</td>
@@ -2781,7 +2830,12 @@
                         <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${t.postcode || '—'}</div>
                       </td>
                       <td class="py-2.5 pr-4 whitespace-nowrap">${t.borough || '—'}</td>
-                      <td class="py-2.5 pr-4 whitespace-nowrap">${statusBadge(t.docsStatus)}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                          ${statusBadge(t.docsStatus)}
+                          <span class="text-[11px] font-medium ${t.availableNow ? 'text-[#22c55e]' : 'text-[var(--muted-foreground)]'}">${t.availableNow ? '● Green' : '○ Offline'}</span>
+                        </div>
+                      </td>
                       <td class="py-2.5 pr-4 whitespace-nowrap tabular-nums"><strong>${t.activeShifts}</strong> active · ${t.completed} done</td>
                       <td class="py-2.5 text-right whitespace-nowrap">
                         <button data-open-taker="${t.id}" class="open-taker-btn px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Details</button>
@@ -3612,12 +3666,29 @@
               <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
                 <div>
                   <div class="text-[var(--muted-foreground)]">Logged in on Website as Job Taker (Job Receiver)</div>
-                  <div class="flex items-center gap-2 mt-0.5"><span class="text-base font-semibold">${taker.name}</span>${statusBadge(taker.docsStatus)}</div>
-                  <div class="text-[var(--muted-foreground)]">${taker.trade} · ${taker.city} · ${taker.borough} · <span class="font-mono text-[var(--foreground)]">${taker.postcode}</span></div>
+                  <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                    <span class="text-base font-semibold">${taker.name}</span>
+                    ${statusBadge(taker.docsStatus)}
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium ${taker.availableNow ? 'bg-[#16a34a]/15 text-[#22c55e] border border-[#22c55e]/40' : 'bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)]'}">
+                      <span class="w-2 h-2 rounded-full ${taker.availableNow ? 'bg-[#22c55e]' : 'bg-[var(--muted-foreground)]'}"></span>
+                      ${taker.availableNow ? 'Available Now (Green)' : 'Offline'}
+                    </span>
+                  </div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">${taker.trade} · ${taker.city} · ${taker.borough} · <span class="font-mono text-[var(--foreground)]">${taker.postcode}</span> · Last shift ended: <span class="font-mono">${taker.lastShiftEnd || '—'}</span></div>
                 </div>
-                <select id="portal-taker-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
-                  ${state.jobTakers.map(t => `<option value="${t.id}" ${t.id === taker.id ? 'selected' : ''}>Switch Worker: ${t.name}</option>`).join('')}
-                </select>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="portal-availability-toggle" type="button" class="px-3.5 py-2 rounded-[10px] font-medium inline-flex items-center gap-2 transition ${
+                    taker.availableNow
+                      ? 'bg-[#16a34a] text-white hover:bg-[#15803d]'
+                      : 'bg-[var(--content)] border border-[var(--border)] hover:border-[#22c55e]'
+                  }">
+                    <span class="w-2.5 h-2.5 rounded-full ${taker.availableNow ? 'bg-white' : 'bg-[#22c55e]'}"></span>
+                    ${taker.availableNow ? 'Green Availability ON (Click to Turn OFF)' : 'Turn ON Green Availability'}
+                  </button>
+                  <select id="portal-taker-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                    ${state.jobTakers.map(t => `<option value="${t.id}" ${t.id === taker.id ? 'selected' : ''}>Switch Worker: ${t.name}</option>`).join('')}
+                  </select>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -3630,22 +3701,33 @@
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="font-semibold text-sm">Available &amp; Active Shifts on Web</div>
+                    <div>
+                      <div class="font-semibold text-sm">Available &amp; Active Shifts (11h Daily Rest Check)</div>
+                      <div class="text-[var(--muted-foreground)]">Blocks shifts starting &lt; 11 hours after last shift (${taker.lastShiftEnd || '—'})</div>
+                    </div>
                     <input id="portal-job-search" type="text" value="${state.portalJobSearch}" placeholder="Filter UK postcode / council..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-48 font-mono" />
                   </div>
                   <div class="space-y-2">
                     ${openJobs.map(j => {
                       const oBrk = getShiftBreakInfo(j.shift);
+                      const rest = j.status === 'Open' ? check11hRest(taker.lastShiftEnd, j.date, j.shift) : { blocked: false };
                       return `
-                      <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                      <div class="p-3 rounded-xl bg-[var(--content)] border ${rest.blocked ? 'border-[var(--error)]/40' : 'border-[var(--border)]'} flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div class="font-medium">${j.title} <span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span></div>
                           <div class="text-[var(--muted-foreground)]">${j.city} · ${j.borough} · <span class="font-mono text-[var(--foreground)]">${j.postcode || '—'}</span> · ${j.date} ${j.shift} (${oBrk.hoursLabel})</div>
-                          <div class="mt-1">${oBrk.badgeHtml}</div>
+                          <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                            ${oBrk.badgeHtml}
+                            ${rest.blocked ? `<span class="bui-chip bui-chip-rose">Blocked: Only ${rest.restHours}h rest (Need 11h · Free ${rest.nextEligibleTime})</span>` : ''}
+                          </div>
                         </div>
                         <div class="flex items-center gap-2">
                           <span class="font-semibold tabular-nums">${gbp(j.rateGbp)}</span>
-                          ${j.status === 'Open' ? `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Accept / Apply</button>` : statusBadge(j.status)}
+                          ${j.status === 'Open'
+                            ? (rest.blocked
+                              ? `<button type="button" disabled title="Requires 11h rest between working days" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed font-medium">Rest &lt;11h</button>`
+                              : `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Accept / Apply</button>`)
+                            : statusBadge(j.status)}
                         </div>
                       </div>
                     `;
@@ -3653,25 +3735,46 @@
                   </div>
                 </div>
 
-                <div class="space-y-2">
-                  <div class="font-semibold text-sm">History of Jobs Worked &amp; Earnings</div>
+                <div class="space-y-4">
                   <div class="space-y-2">
-                    ${(taker.workHistory || []).map(h => {
-                      const hBrk = getShiftBreakInfo(null, h.hours);
-                      return `
-                      <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
-                        <div>
-                          <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
-                          <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
-                          <div class="mt-1">${hBrk.badgeHtml}</div>
+                    <div class="font-semibold text-sm">Targeted Shift &amp; Availability Notifications</div>
+                    <div class="space-y-2">
+                      ${state.workerNotifications.map(n => `
+                        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="bui-chip bui-chip-blue">${n.tag}</span>
+                            <span class="text-[var(--muted-foreground)]">${n.time}</span>
+                          </div>
+                          <div class="font-medium">${n.title}</div>
+                          <div class="text-[var(--muted-foreground)]">${n.text}</div>
+                          ${n.action === 'enable-green' && !taker.availableNow ? `
+                            <button type="button" class="portal-notif-enable-btn mt-1 px-2.5 py-1 rounded-lg bg-[#16a34a] text-white font-medium">Turn On Green Availability</button>
+                          ` : ''}
                         </div>
-                        <div class="text-right">
-                          <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
-                          ${statusBadge(h.status)}
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="space-y-2">
+                    <div class="font-semibold text-sm">History of Jobs Worked &amp; Earnings</div>
+                    <div class="space-y-2">
+                      ${(taker.workHistory || []).map(h => {
+                        const hBrk = getShiftBreakInfo(null, h.hours);
+                        return `
+                        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
+                          <div>
+                            <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
+                            <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
+                            <div class="mt-1">${hBrk.badgeHtml}</div>
+                          </div>
+                          <div class="text-right">
+                            <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
+                            ${statusBadge(h.status)}
+                          </div>
                         </div>
-                      </div>
-                    `;
-                    }).join('')}
+                      `;
+                      }).join('')}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -4223,10 +4326,64 @@
           const t = state.jobTakers.find(x => x.id === state.selectedJobTakerId);
           if (!t) return;
           t.docsStatus = 'Verified';
+          t.availableNow = true;
           t.docChecklist.forEach(d => { d.status = 'Verified by Controller'; d.updated = '2026-11-26'; });
           t.notes.unshift({ actor: 'Alex Morgan (Management)', time: 'Just now', text: 'Marked worker verification status as Verified.' });
           showToast(`${t.name} marked Verified`);
           renderAll();
+        };
+      }
+      const takerToggleAvail = document.getElementById('taker-toggle-avail-btn');
+      if (takerToggleAvail) {
+        takerToggleAvail.onclick = () => {
+          const t = state.jobTakers.find(x => x.id === state.selectedJobTakerId);
+          if (!t) return;
+          t.availableNow = !t.availableNow;
+          showToast(`${t.name}: Green Availability ${t.availableNow ? 'ON' : 'OFF'}`);
+          renderAll();
+        };
+      }
+      const openNotifyTakers = document.getElementById('open-notify-takers-btn');
+      if (openNotifyTakers) {
+        openNotifyTakers.onclick = () => {
+          const activeCouncil = state.takerBoroughFilter !== 'all' ? state.takerBoroughFilter : 'Your Borough / Council';
+          openModal('Notify Job Takers (Push & In-App Prompts)', `
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[var(--muted-foreground)] mb-1">Target Borough / Council</label>
+                <input id="notify-council-input" type="text" value="${activeCouncil}" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]" />
+              </div>
+              <div class="space-y-2">
+                <div class="text-[var(--muted-foreground)]">Select prompt template:</div>
+                <button type="button" data-tpl="queue" class="notify-tpl-btn w-full text-left p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)]">
+                  <div class="font-semibold">1. Borough / Council Queue Alert</div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">"Cleaning &amp; Security shifts are waiting in the queue at your Borough/Council — turn on your green availability to accept."</div>
+                </button>
+                <button type="button" data-tpl="weekly" class="notify-tpl-btn w-full text-left p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)]">
+                  <div class="font-semibold">2. Next Week / Next Month / Mon–Sun Prompt</div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">"Are you free next week, next month, or Mon–Sun? Open the app or website and book your shifts now."</div>
+                </button>
+                <button type="button" data-tpl="night" class="notify-tpl-btn w-full text-left p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)]">
+                  <div class="font-semibold">3. Urgent Night Shift Today</div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">"Are you free for a night shift today? We need your help covering the shift — book now."</div>
+                </button>
+              </div>
+            </div>
+          `);
+          document.querySelectorAll('.notify-tpl-btn').forEach(b => {
+            b.onclick = () => {
+              const council = document.getElementById('notify-council-input').value.trim() || 'Your Borough / Council';
+              const tpl = b.dataset.tpl;
+              const entry = tpl === 'queue'
+                ? { id: `WN-${Date.now()}`, tag: `Borough Queue · ${council}`, title: 'Cleaning & Security Shifts Waiting', text: `Shifts are waiting in ${council} queue — turn on your green availability to accept.`, time: 'Just now', action: 'enable-green' }
+                : tpl === 'weekly'
+                ? { id: `WN-${Date.now()}`, tag: `Schedule Check · ${council}`, title: 'Free Next Week / Next Month / Mon–Sun?', text: `Are you free next week, next month, or Mon–Sun in ${council}? Open the app/website & book shifts now.`, time: 'Just now', action: 'browse-shifts' }
+                : { id: `WN-${Date.now()}`, tag: `Urgent Night Shift · ${council}`, title: 'Free for Night Shift Today?', text: `Urgent night shift cover needed today in ${council}. Book the shift now (subject to 11h rest check).`, time: 'Just now', action: 'browse-shifts' };
+              state.workerNotifications.unshift(entry);
+              closeModal();
+              showToast(`Notification queued to ${council} workers`);
+            };
+          });
         };
       }
       const takerRecheckBtn = document.getElementById('taker-recheck-btn');
@@ -4467,11 +4624,35 @@
           renderAll();
         };
       }
+      const portalAvailToggle = document.getElementById('portal-availability-toggle');
+      if (portalAvailToggle) {
+        portalAvailToggle.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          if (!taker) return;
+          taker.availableNow = !taker.availableNow;
+          showToast(`${taker.name}: Live Green Availability turned ${taker.availableNow ? 'ON' : 'OFF'}`);
+          renderAll();
+        };
+      }
+      document.querySelectorAll('.portal-notif-enable-btn').forEach(btn => {
+        btn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          if (!taker) return;
+          taker.availableNow = true;
+          showToast(`${taker.name} is now Available (Green) for ${taker.borough}`);
+          renderAll();
+        };
+      });
       document.querySelectorAll('.portal-accept-btn').forEach(btn => {
         btn.onclick = () => {
           const j = state.jobs.find(x => x.id === btn.dataset.portalAccept);
           const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
           if (j && taker) {
+            const rest = check11hRest(taker.lastShiftEnd, j.date, j.shift);
+            if (rest.blocked) {
+              showToast(`Blocked: needs 11h rest (only ${rest.restHours}h; eligible ${rest.nextEligibleTime})`);
+              return;
+            }
             j.taker = taker.name;
             j.takerDocs = taker.docsStatus;
             j.status = 'Assigned';
