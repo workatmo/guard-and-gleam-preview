@@ -718,9 +718,10 @@
           city: 'Leeds', borough: 'Leeds City Council', postcode: 'LS10 1JQ', emergencyName: 'Arjun Nair (Brother)', emergencyPhone: '+44 7700 900810',
           photoIdType: 'eVisa / BRP', rtwType: 'Home Office Share Code', rtwRef: 'W7K-92M-4PQ', rtwExpiry: '2028-09-15',
           licenceRef: 'COSHH-2026-881', licenceExpiry: '2027-09-12', dbsStatus: 'Basic DBS (2026-02)', controller: 'Liam Walsh',
-          docsStatus: 'Verified', availableNow: true, isStudent: true, weeklyHoursLimit: 20, weeklyHoursWorked: 16, lastShiftEnd: '2026-11-26 22:00', activeShifts: 5, completed: 62, totalHoursWorked: 284, totalEarningsGbp: 6940, joined: '2026-03-09',
+          docsStatus: 'Verified', availableNow: true, isStudent: true, weeklyHoursLimit: 20, weeklyHoursWorked: 12, lastShiftEnd: '2026-11-26 22:00', activeShifts: 5, completed: 62, totalHoursWorked: 284, totalEarningsGbp: 6940, joined: '2026-03-09',
           workHistory: [
             { id: 'JOB-8820', title: 'Office Deep Clean — Floor 4–6', site: 'London EC2A 4NE', date: '2026-11-26', hours: 4, earningsGbp: 120, status: 'Active' },
+            { id: 'JOB-8812', title: 'Corporate Lobby Daytime Clean', site: 'Leeds LS10 1JQ', date: '2026-11-24', hours: 8, earningsGbp: 192, status: 'Completed' },
             { id: 'JOB-8788', title: 'Corporate Lounge Sanitisations', site: 'Leeds LS10 1JQ', date: '2026-11-21', hours: 5, earningsGbp: 145, status: 'Completed' }
           ],
           docChecklist: [
@@ -759,6 +760,8 @@
           docsStatus: 'Verified', availableNow: true, isStudent: true, weeklyHoursLimit: 20, weeklyHoursWorked: 20, lastShiftEnd: '2026-11-26 04:00', activeShifts: 4, completed: 37, totalHoursWorked: 212, totalEarningsGbp: 5180, joined: '2026-06-21',
           workHistory: [
             { id: 'JOB-8815', title: 'Post-Event Venue Cleaning', site: 'Birmingham B4 6AA', date: '2026-11-25', hours: 6, earningsGbp: 165, status: 'Completed' },
+            { id: 'JOB-8810', title: 'Medical Suite Sanitisation', site: 'Manchester M2 5DB', date: '2026-11-24', hours: 8, earningsGbp: 195, status: 'Completed' },
+            { id: 'JOB-8807', title: 'Office Evening Clean', site: 'Manchester M2 5DB', date: '2026-11-23', hours: 6, earningsGbp: 150, status: 'Completed' },
             { id: 'JOB-8781', title: 'Showroom Glass & Floor Deep Clean', site: 'Manchester M2 5DB', date: '2026-11-19', hours: 5, earningsGbp: 135, status: 'Completed' }
           ],
           docChecklist: [
@@ -1167,14 +1170,32 @@
       return { blocked: false, restHours, nextEligibleTime: null };
     }
 
+    function getWeeklyStudentHoursUsed(taker) {
+      if (!taker) return 0;
+      const weekStart = '2026-11-23';
+      if (Array.isArray(taker.workHistory) && taker.workHistory.length) {
+        return taker.workHistory
+          .filter(h => (h.date || '') >= weekStart && !String(h.status || '').toLowerCase().includes('cancel'))
+          .reduce((sum, h) => sum + (Number(h.hours) || 0), 0);
+      }
+      return Number(taker.weeklyHoursWorked ?? 0);
+    }
+
     function checkStudent20hCap(taker, shiftStr) {
       if (!taker || !taker.isStudent) return { isStudent: false, blocked: false, used: 0, limit: null, remaining: null, shiftHours: 0 };
       const limit = taker.weeklyHoursLimit ?? 20;
-      const used = Number(taker.weeklyHoursWorked ?? 0);
+      const used = getWeeklyStudentHoursUsed(taker);
       const shiftHours = getShiftBreakInfo(shiftStr).hours || 0;
       const remaining = Math.max(0, Math.round((limit - used) * 10) / 10);
       const blocked = used >= limit || (used + shiftHours) > limit;
       return { isStudent: true, blocked, used, limit, remaining, shiftHours };
+    }
+
+    function studentHoursLeftBadge(taker) {
+      if (!taker || !taker.isStudent) return '';
+      const info = checkStudent20hCap(taker, '');
+      const cls = info.remaining <= 0 ? 'bui-chip-rose' : 'bui-chip-amber';
+      return `<span class="bui-chip ${cls}" title="Calculated from durations of completed &amp; active shifts this week (${info.used}h / ${info.limit}h)">⏱️ Student: ${info.remaining}h left (${info.used}/${info.limit}h wk)</span>`;
     }
 
     function downloadExcelCsv(filename, headers, rows) {
@@ -1201,8 +1222,8 @@
         return;
       }
       if (kind === 'job-takers' || kind === 'workers') {
-        const headers = ['Job Taker ID', 'Full Legal Name', 'DOB', 'Role / Trade', 'Are You a Student (20h Cap)', 'Weekly Hours Limit', 'Current Week Hours Used', 'Email', 'UK Phone', 'Residential Address', 'City', 'Borough / Council', 'UK Postcode', 'Right-to-Work Type', 'RTW Ref / Share Code', 'RTW Expiry', 'SIA / Cert Ref', 'DBS Status', 'Verification Status', 'Active Shifts', 'Completed Shifts (1Y)', 'Total Hours Worked (1Y)', 'Total Earnings GBP (1Y)', 'Joined Date', 'Export Period'];
-        const rows = state.jobTakers.map(t => [t.id, t.name, t.dob, t.trade, t.isStudent ? 'Yes (Student - Max 20h/wk)' : 'No', t.isStudent ? '20' : 'Unlimited (UK WTR)', t.weeklyHoursWorked ?? 0, t.email, t.phone, t.address, t.city, t.borough, t.postcode, t.rtwType, t.rtwRef, t.rtwExpiry, t.licenceRef, t.dbsStatus, t.docsStatus, t.activeShifts, t.completed, t.totalHoursWorked ?? 0, t.totalEarningsGbp ?? 0, t.joined, periodLabel]);
+        const headers = ['Job Taker ID', 'Full Legal Name', 'DOB', 'Role / Trade', 'Are You a Student (20h Cap)', 'Weekly Hours Limit', 'Current Week Hours Used (Calc)', 'Email', 'UK Phone', 'Residential Address', 'City', 'Borough / Council', 'UK Postcode', 'Right-to-Work Type', 'RTW Ref / Share Code', 'RTW Expiry', 'SIA / Cert Ref', 'DBS Status', 'Verification Status', 'Active Shifts', 'Completed Shifts (1Y)', 'Total Hours Worked (1Y)', 'Total Earnings GBP (1Y)', 'Joined Date', 'Export Period'];
+        const rows = state.jobTakers.map(t => [t.id, t.name, t.dob, t.trade, t.isStudent ? 'Yes (Student - Max 20h/wk)' : 'No', t.isStudent ? '20' : 'Unlimited (UK WTR)', getWeeklyStudentHoursUsed(t), t.email, t.phone, t.address, t.city, t.borough, t.postcode, t.rtwType, t.rtwRef, t.rtwExpiry, t.licenceRef, t.dbsStatus, t.docsStatus, t.activeShifts, t.completed, t.totalHoursWorked ?? 0, t.totalEarningsGbp ?? 0, t.joined, periodLabel]);
         downloadExcelCsv(`guard-gleam-job-takers-${stamp}.csv`, headers, rows);
         showToast(`Downloaded ${rows.length} Job Taker (Worker) records (${periodLabel}) for Excel`);
         return;
@@ -1211,7 +1232,7 @@
         const headers = ['Record Category', 'ID', 'Name / Company', 'Role / Account Type', 'Student 20h Cap', 'City', 'Borough / Council', 'UK Postcode', 'Email', 'Phone', 'Hours (1Y)', 'Amount GBP (1Y)', 'Verification / Status', 'Joined Date', 'Export Period'];
         const rows = [
           ...state.jobGivers.map(g => ['Job Giver (Client)', g.id, g.company, g.giverType || 'Company', 'N/A', g.city, g.borough, g.postcode, g.email, g.phone, g.hoursGiven ?? 0, g.totalSpendGbp ?? 0, g.status, g.joined, periodLabel]),
-          ...state.jobTakers.map(t => ['Job Taker (Worker)', t.id, t.name, t.trade, t.isStudent ? `Yes (${t.weeklyHoursWorked ?? 0}/20h wk)` : 'No', t.city, t.borough, t.postcode, t.email, t.phone, t.totalHoursWorked ?? 0, t.totalEarningsGbp ?? 0, t.docsStatus, t.joined, periodLabel])
+          ...state.jobTakers.map(t => ['Job Taker (Worker)', t.id, t.name, t.trade, t.isStudent ? `Yes (${getWeeklyStudentHoursUsed(t)}/20h wk)` : 'No', t.city, t.borough, t.postcode, t.email, t.phone, t.totalHoursWorked ?? 0, t.totalEarningsGbp ?? 0, t.docsStatus, t.joined, periodLabel])
         ];
         downloadExcelCsv(`guard-gleam-visa-proof-all-1year-${stamp}.csv`, headers, rows);
         showToast(`Downloaded Combined 1-Year Client + Worker Excel (${rows.length} records)`);
@@ -2785,7 +2806,7 @@
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">16-digit SIA / Cert &amp; DBS</div><div class="font-medium mt-0.5 font-mono">${t.licenceRef} (Exp: ${t.licenceExpiry || '—'}) · ${t.dbsStatus || 'N/A'}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Next of Kin / Emergency Contact</div><div class="font-medium mt-0.5">${t.emergencyName || '—'} · ${t.emergencyPhone || '—'}</div></div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">NI Number (If Payroll Scope)</div><div class="font-medium mt-0.5 font-mono">${t.niNumber || 'Collected only if payroll confirmed'}</div></div>
-                  <div class="p-3 rounded-xl bg-[var(--content)] border ${t.isStudent ? 'border-[var(--warning)]/50' : 'border-[var(--border)]'} sm:col-span-2"><div class="text-[var(--muted-foreground)]">Are You a Student? (UK 20-Hour Weekly Cap)</div><div class="font-semibold mt-0.5">${t.isStudent ? `Yes — Student Visa (${t.weeklyHoursWorked ?? 0} / ${t.weeklyHoursLimit ?? 20} hrs worked this week · ${(t.weeklyHoursWorked ?? 0) >= 20 ? 'CAP REACHED — Shifts Blocked' : `${20 - (t.weeklyHoursWorked ?? 0)}h remaining`})` : 'No — Standard Work Hours (11h Daily Rest Applies)'}</div></div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border ${t.isStudent ? 'border-[var(--warning)]/50' : 'border-[var(--border)]'} sm:col-span-2"><div class="text-[var(--muted-foreground)]">Are You a Student? (Calculated from Shift Durations)</div><div class="font-semibold mt-0.5 flex flex-wrap items-center gap-2">${t.isStudent ? `<span>Yes — Student Visa (${getWeeklyStudentHoursUsed(t)} / ${t.weeklyHoursLimit ?? 20} hrs used from shift durations)</span> ${studentHoursLeftBadge(t)}` : 'No — Standard Work Hours (11h Daily Rest Applies)'}</div></div>
                 </div>
               </div>
 
@@ -2958,7 +2979,7 @@
                         <div class="inline-flex items-center gap-1.5">
                           ${statusBadge(t.docsStatus)}
                           <span class="text-[11px] font-medium ${t.availableNow ? 'text-[#22c55e]' : 'text-[var(--muted-foreground)]'}">${t.availableNow ? '● Green' : '○ Offline'}</span>
-                          ${t.isStudent ? `<span class="bui-chip ${(t.weeklyHoursWorked ?? 0) >= 20 ? 'bui-chip-rose' : 'bui-chip-amber'}">Student ${t.weeklyHoursWorked ?? 0}/20h</span>` : ''}
+                          ${studentHoursLeftBadge(t)}
                         </div>
                       </td>
                       <td class="py-2.5 pr-4 whitespace-nowrap tabular-nums"><strong>${t.activeShifts}</strong> active · ${t.completed} done</td>
@@ -3916,7 +3937,7 @@
                         <span class="w-2 h-2 rounded-full ${taker.availableNow ? 'bg-[#22c55e]' : 'bg-[var(--muted-foreground)]'}"></span>
                         ${taker.availableNow ? 'Available Now (Green)' : 'Offline'}
                       </span>
-                      ${taker.isStudent ? `<span class="bui-chip ${(taker.weeklyHoursWorked ?? 0) >= 20 ? 'bui-chip-rose' : 'bui-chip-amber'}">Student 20h Cap: ${taker.weeklyHoursWorked ?? 0}/20h wk</span>` : ''}
+                      ${studentHoursLeftBadge(taker)}
                     </div>
                     <div class="text-[var(--muted-foreground)] mt-0.5">${taker.trade} · ${taker.city} · ${taker.borough} · <span class="font-mono text-[var(--foreground)]">${taker.postcode}</span> · Last shift ended: <span class="font-mono">${taker.lastShiftEnd || '—'}</span></div>
                   </div>
@@ -4044,7 +4065,10 @@
                         <div class="font-semibold text-sm">Available &amp; Active Shifts (11h Daily Rest Check)</div>
                         <div class="text-[var(--muted-foreground)]">Blocks shifts starting &lt; 11h after last shift (${taker.lastShiftEnd || '—'})</div>
                       </div>
-                      <input id="portal-job-search" type="text" value="${state.portalJobSearch}" placeholder="Filter UK postcode / council..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-48 font-mono" />
+                      <div class="flex flex-wrap items-center gap-2">
+                        ${studentHoursLeftBadge(taker)}
+                        <input id="portal-job-search" type="text" value="${state.portalJobSearch}" placeholder="Filter UK postcode / council..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-48 font-mono" />
+                      </div>
                     </div>
                     <div class="space-y-2">
                       ${openJobs.map(j => {
@@ -4395,7 +4419,10 @@
                     </svg>
                   </div>
                   <div class="space-y-2">
-                    <h3 class="text-sm font-semibold">My Profile QR — ${taker.name} (${taker.id})</h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-sm font-semibold">My Profile QR — ${taker.name} (${taker.id})</h3>
+                      ${studentHoursLeftBadge(taker)}
+                    </div>
                     <p class="text-[var(--muted-foreground)]">Ask a client or supervisor to scan this code. It opens your live verification profile: name, SIA/KYC badge, duty schedule, assigned site and photo.</p>
                     <div class="flex flex-wrap gap-2">
                       <button type="button" class="qr-action-btn px-3 py-1.5 rounded-lg boardui-btn-primary" data-qr-act="Copied public verification link">Copy link</button>
@@ -4440,7 +4467,10 @@
               ${sv === 'bidding' || sv === 'calendar' || sv === 'documents' || sv === 'availability' || sv === 'messages' || sv === 'news' || sv === 'notices' ? `
                 <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-3">
                   ${sv === 'bidding' ? `
-                    <h3 class="text-sm font-semibold">Bidding — Open Shifts to Claim</h3>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h3 class="text-sm font-semibold">Bidding — Open Shifts to Claim</h3>
+                      ${studentHoursLeftBadge(taker)}
+                    </div>
                     ${openJobs.filter(j => j.status === 'Open').map(j => {
                       const stuB = checkStudent20hCap(taker, j.shift);
                       return `<div class="p-3 rounded-xl bg-[var(--card)] border ${stuB.blocked ? 'border-[var(--error)]/40' : 'border-[var(--border)]'} flex justify-between items-center"><div><div class="font-medium">${j.title} (${j.postcode})</div><div class="text-[var(--muted-foreground)]">${j.date} · ${j.shift} · ${gbp(j.rateGbp)} ${stuB.blocked ? `· <span class="text-[#ef4444]">Blocked: Student ${stuB.used}/20h weekly cap</span>` : ''}</div></div>${stuB.blocked ? `<button type="button" disabled class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed">20h Cap Reached</button>` : `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-3 py-1.5 rounded-lg">Claim / Bid Shift</button>`}</div>`;
@@ -5361,8 +5391,11 @@
             j.status = 'Assigned';
             j.bookingStatus = 'Confirmed (Accepted on Web Portal)';
             taker.activeShifts += 1;
-            taker.weeklyHoursWorked = (taker.weeklyHoursWorked ?? 0) + (getShiftBreakInfo(j.shift).hours || 0);
-            showToast(`${taker.name} accepted ${j.id} via Web Portal`);
+            const acceptedHrs = getShiftBreakInfo(j.shift).hours || 0;
+            if (!Array.isArray(taker.workHistory)) taker.workHistory = [];
+            taker.workHistory.unshift({ id: j.id, title: j.title, site: `${j.city} ${j.postcode}`, date: j.date, hours: acceptedHrs, earningsGbp: j.rateGbp, status: 'Assigned' });
+            taker.weeklyHoursWorked = getWeeklyStudentHoursUsed(taker);
+            showToast(`${taker.name} accepted ${j.id} (${acceptedHrs}h · Student left: ${taker.isStudent ? `${Math.max(0, 20 - taker.weeklyHoursWorked)}h` : 'Unlimited'})`);
             renderAll();
           }
         };
