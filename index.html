@@ -1429,32 +1429,22 @@
         };
       });
       return `
-        <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-semibold">${heading}</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">Select a UK Borough / Council to filter — shows City, UK Postcode(s), Registrations &amp; Available Workers</p>
-            </div>
-            <button data-borough="all" class="${btnClass} px-3 py-1.5 rounded-[10px] border text-xs font-medium ${
-              selectedBorough === 'all' ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
-            }">All Councils (${items.length})</button>
+        <div class="boardui-card px-4 py-3 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold">${heading}</span>
+            <span class="text-[var(--muted-foreground)]">Click a council to filter (hover for postcodes)</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button data-borough="all" class="${btnClass} px-2.5 py-1 rounded-lg border font-medium transition ${
+              selectedBorough === 'all' ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'
+            }">All (${items.length})</button>
             ${entries.map(e => `
-              <button data-borough="${e.borough}" class="${btnClass} text-left p-3 rounded-xl border transition space-y-1.5 ${
-                selectedBorough === e.borough ? 'bui-selected-card' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'
+              <button data-borough="${e.borough}" title="Postcodes: ${e.postcodesLabel} · Regs: ${e.registrations} · Available: ${e.availableWorkers}" class="${btnClass} px-2.5 py-1 rounded-lg border transition inline-flex items-center gap-1.5 ${
+                selectedBorough === e.borough ? 'bui-selected-card font-semibold' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'
               }">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-semibold truncate">${e.borough}</div>
-                    <div class="text-[var(--muted-foreground)] truncate">City: ${e.city} · <span class="font-mono text-[var(--foreground)]">${e.postcodesLabel}</span></div>
-                  </div>
-                  <span class="bui-chip bui-chip-lime shrink-0 tabular-nums">${e.count}</span>
-                </div>
-                <div class="flex items-center gap-3 pt-1 border-t border-[var(--border)] text-[var(--muted-foreground)] tabular-nums">
-                  <span>Regs: <strong class="text-[var(--foreground)]">${e.registrations}</strong></span>
-                  <span>Available Workers: <strong class="text-[var(--success)]">${e.availableWorkers}</strong></span>
-                </div>
+                <span>${e.borough}</span>
+                <span class="text-[var(--muted-foreground)]">· ${e.city}</span>
+                <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${e.availableWorkers} avail · ${e.registrations} reg</span>
               </button>
             `).join('')}
           </div>
@@ -2130,78 +2120,69 @@
       const hasRegFilters = state.regFilter !== 'all' || state.regBoroughFilter !== 'all' || state.regPostcodeFilter || state.regPhoneFilter || state.searchQuery;
 
       return `
-        <div class="space-y-4">
-          ${renderBoroughSection(state.registrations, state.regBoroughFilter, 'reg-borough-btn', 'Borough / Council & City Coverage — Registrations & Available Workers')}
+        <div class="space-y-3">
+          ${renderBoroughSection(state.registrations, state.regBoroughFilter, 'reg-borough-btn', 'Borough / Council Coverage')}
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 ${['all', 'Pending Approval', 'Approved', 'Needs Review', 'Declined'].map(f => `
                   <button data-reg-filter="${f}" class="reg-filter-btn px-3 py-1.5 rounded-[10px] border text-xs font-medium ${
                     state.regFilter === f ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
                   }">${f === 'all' ? 'All' : f}</button>
                 `).join('')}
               </div>
-              <button id="open-create-reg-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] text-xs font-medium hover:opacity-95 transition shrink-0">
-                + New Registration
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs pt-2 border-t border-[var(--border)]">
-              <select id="reg-borough-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
-                <option value="all">All Boroughs / Councils</option>
-                ${regBoroughs.map(b => `<option value="${b}" ${state.regBoroughFilter === b ? 'selected' : ''}>${b}</option>`).join('')}
-              </select>
-              <input id="reg-postcode-filter" type="text" value="${state.regPostcodeFilter}" placeholder="Filter UK Postcode (e.g. M17 1AB, B4)..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono" />
-              <input id="reg-phone-filter" type="text" value="${state.regPhoneFilter}" placeholder="Filter Phone (e.g. +44 7700...)" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
-              <div class="flex items-center gap-2">
-                <input id="search-input" type="text" value="${state.searchQuery}" placeholder="Search name, city, council, postcode, phone..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-0" />
-                ${hasRegFilters ? `<button id="reg-clear-filters" type="button" class="boardui-btn-secondary px-2.5 py-2 rounded-[10px] shrink-0">Reset</button>` : ''}
+              <div class="flex items-center gap-2.5 text-xs">
+                <span class="text-[var(--muted-foreground)] tabular-nums">${rows.length} reg · <strong class="text-[var(--success)]">${availableInScope}</strong> avail workers</span>
+                <button id="open-create-reg-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] font-medium hover:opacity-95 transition shrink-0">
+                  + New Registration
+                </button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs">
-              <span>Showing <strong class="tabular-nums">${rows.length}</strong> registration(s) · <strong class="text-[var(--success)] tabular-nums">${availableInScope}</strong> verified available worker(s) in matching council(s)</span>
-              ${state.regBoroughFilter !== 'all' ? `<span class="bui-chip bui-chip-primary">Council: ${state.regBoroughFilter}</span>` : ''}
+            <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-[var(--border)]">
+              <input id="reg-postcode-filter" type="text" value="${state.regPostcodeFilter}" placeholder="UK Postcode (e.g. M17 1AB)..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono w-full sm:w-48" />
+              <input id="reg-phone-filter" type="text" value="${state.regPhoneFilter}" placeholder="Phone (+44 7700...)" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-full sm:w-44" />
+              <input id="search-input" type="text" value="${state.searchQuery}" placeholder="Search name, city, council, phone, postcode..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-[180px]" />
+              ${hasRegFilters ? `<button id="reg-clear-filters" type="button" class="boardui-btn-secondary px-3 py-1.5 rounded-[10px] shrink-0">Reset</button>` : ''}
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                    <th class="py-2.5 pr-4 font-medium">ID</th>
-                    <th class="py-2.5 pr-4 font-medium">Name / Business</th>
-                    <th class="py-2.5 pr-4 font-medium">Role</th>
-                    <th class="py-2.5 pr-4 font-medium">Phone</th>
-                    <th class="py-2.5 pr-4 font-medium">City</th>
-                    <th class="py-2.5 pr-4 font-medium">Borough / Council</th>
-                    <th class="py-2.5 pr-4 font-medium">UK Postcode</th>
-                    <th class="py-2.5 pr-4 font-medium">Registered</th>
-                    <th class="py-2.5 pr-4 font-medium">Status</th>
-                    <th class="py-2.5 font-medium text-right">Action</th>
+                    <th class="py-2 pr-4 font-medium">Applicant</th>
+                    <th class="py-2 pr-4 font-medium">Role</th>
+                    <th class="py-2 pr-4 font-medium">City · Postcode</th>
+                    <th class="py-2 pr-4 font-medium">Borough / Council</th>
+                    <th class="py-2 pr-4 font-medium">Registered</th>
+                    <th class="py-2 pr-4 font-medium">Status</th>
+                    <th class="py-2 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${rows.length ? rows.map(r => `
                     <tr class="reg-row border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60 cursor-pointer" data-reg-id="${r.id}">
-                      <td class="py-3 pr-4 font-mono">${r.id}</td>
-                      <td class="py-3 pr-4 font-medium text-[var(--link)]">${r.name}</td>
-                      <td class="py-3 pr-4">${r.role}</td>
-                      <td class="py-3 pr-4 tabular-nums text-[var(--muted-foreground)]">${r.phone}</td>
-                      <td class="py-3 pr-4 text-[var(--muted-foreground)]">${r.city}</td>
-                      <td class="py-3 pr-4">${r.borough || '—'}</td>
-                      <td class="py-3 pr-4 font-mono">${r.postcode || '—'}</td>
-                      <td class="py-3 pr-4 tabular-nums">${r.date}</td>
-                      <td class="py-3 pr-4">${statusBadge(r.status)}</td>
-                      <td class="py-3 text-right space-x-1.5">
+                      <td class="py-2.5 pr-4 whitespace-nowrap">
+                        <div class="font-medium text-[var(--link)]">${r.name}</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${r.id} · ${r.phone}</div>
+                      </td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${r.role}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">
+                        <div>${r.city}</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${r.postcode || '—'}</div>
+                      </td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${r.borough || '—'}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap tabular-nums text-[var(--muted-foreground)]">${r.date}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${statusBadge(r.status)}</td>
+                      <td class="py-2.5 text-right whitespace-nowrap space-x-1.5">
                         <button data-open-reg="${r.id}" class="open-reg-btn px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Details</button>
                         ${r.status !== 'Approved' ? `<button data-approve-reg="${r.id}" class="approve-reg-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Approve</button>` : ''}
                       </td>
                     </tr>
-                  `).join('') : `<tr><td colspan="10" class="py-6 text-center text-[var(--muted-foreground)]">No registrations match the current council, UK postcode, or phone filter.</td></tr>`}
+                  `).join('') : `<tr><td colspan="7" class="py-6 text-center text-[var(--muted-foreground)]">No registrations match the current council, UK postcode, or phone filter.</td></tr>`}
                 </tbody>
               </table>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">Tip: Click any row or <strong>Details</strong> to open the full Registration Details page.</div>
           </div>
         </div>
       `;
@@ -2423,11 +2404,11 @@
       const hasGiverFilters = state.giverFilter !== 'all' || state.giverTypeFilter !== 'all' || state.giverBoroughFilter !== 'all' || state.giverPostcodeFilter || state.giverPhoneFilter || state.giverSearch;
 
       return `
-        <div class="space-y-4">
-          ${renderBoroughSection(state.jobGivers, state.giverBoroughFilter, 'giver-borough-btn', 'Borough / Council & City Coverage — Job Givers')}
+        <div class="space-y-3">
+          ${renderBoroughSection(state.jobGivers, state.giverBoroughFilter, 'giver-borough-btn', 'Borough / Council Coverage')}
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 ${['all', 'Active', 'Paused'].map(f => `
                   <button data-giver-filter="${f}" class="giver-filter-btn px-3 py-1.5 rounded-[10px] border text-xs font-medium ${
                     state.giverFilter === f ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
@@ -2445,35 +2426,25 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs pt-2 border-t border-[var(--border)]">
-              <select id="giver-borough-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
-                <option value="all">All Boroughs / Councils</option>
-                ${giverBoroughs.map(b => `<option value="${b}" ${state.giverBoroughFilter === b ? 'selected' : ''}>${b}</option>`).join('')}
-              </select>
-              <input id="giver-postcode-filter" type="text" value="${state.giverPostcodeFilter}" placeholder="Filter UK Postcode (e.g. EC2A, SW7)..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono" />
-              <input id="giver-phone-filter" type="text" value="${state.giverPhoneFilter}" placeholder="Filter Phone (+44...)" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
-              <div class="flex items-center gap-2">
-                <input id="giver-search-input" type="text" value="${state.giverSearch}" placeholder="Search name, city, council, postcode..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-0" />
-                ${hasGiverFilters ? `<button id="giver-clear-filters" type="button" class="boardui-btn-secondary px-2.5 py-2 rounded-[10px] shrink-0">Reset</button>` : ''}
-              </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-[var(--border)]">
+              <input id="giver-postcode-filter" type="text" value="${state.giverPostcodeFilter}" placeholder="UK Postcode (e.g. SW7 2AZ)..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono w-full sm:w-48" />
+              <input id="giver-phone-filter" type="text" value="${state.giverPhoneFilter}" placeholder="Phone (+44...)" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-full sm:w-44" />
+              <input id="giver-search-input" type="text" value="${state.giverSearch}" placeholder="Search business, contact, city, council, postcode..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-[180px]" />
+              ${hasGiverFilters ? `<button id="giver-clear-filters" type="button" class="boardui-btn-secondary px-3 py-1.5 rounded-[10px] shrink-0">Reset</button>` : ''}
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                    <th class="py-2.5 pr-4 font-medium">ID</th>
-                    <th class="py-2.5 pr-4 font-medium">Business / Individual</th>
-                    <th class="py-2.5 pr-4 font-medium">Type</th>
-                    <th class="py-2.5 pr-4 font-medium">Primary Contact</th>
-                    <th class="py-2.5 pr-4 font-medium">Phone</th>
-                    <th class="py-2.5 pr-4 font-medium">City</th>
-                    <th class="py-2.5 pr-4 font-medium">Borough / Council</th>
-                    <th class="py-2.5 pr-4 font-medium">UK Postcode</th>
-                    <th class="py-2.5 pr-4 font-medium">Active Jobs</th>
-                    <th class="py-2.5 pr-4 font-medium">Total Jobs</th>
-                    <th class="py-2.5 pr-4 font-medium">Status</th>
-                    <th class="py-2.5 font-medium text-right">Action</th>
+                    <th class="py-2 pr-4 font-medium">Job Giver</th>
+                    <th class="py-2 pr-4 font-medium">Type</th>
+                    <th class="py-2 pr-4 font-medium">Contact</th>
+                    <th class="py-2 pr-4 font-medium">City · Postcode</th>
+                    <th class="py-2 pr-4 font-medium">Borough / Council</th>
+                    <th class="py-2 pr-4 font-medium">Jobs</th>
+                    <th class="py-2 pr-4 font-medium">Status</th>
+                    <th class="py-2 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2481,27 +2452,28 @@
                     const gType = g.giverType || 'Company';
                     return `
                     <tr class="giver-row border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60 cursor-pointer" data-giver-id="${g.id}">
-                      <td class="py-3 pr-4 font-mono">${g.id}</td>
-                      <td class="py-3 pr-4 font-medium text-[var(--link)]">${g.company}</td>
-                      <td class="py-3 pr-4"><span class="bui-chip ${gType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${gType}</span></td>
-                      <td class="py-3 pr-4">${g.contact}</td>
-                      <td class="py-3 pr-4 tabular-nums text-[var(--muted-foreground)]">${g.phone}</td>
-                      <td class="py-3 pr-4 text-[var(--muted-foreground)]">${g.city}</td>
-                      <td class="py-3 pr-4">${g.borough || '—'}</td>
-                      <td class="py-3 pr-4 font-mono">${g.postcode || '—'}</td>
-                      <td class="py-3 pr-4 tabular-nums font-semibold">${g.activeJobs}</td>
-                      <td class="py-3 pr-4 tabular-nums">${g.totalJobs}</td>
-                      <td class="py-3 pr-4">${statusBadge(g.status)}</td>
-                      <td class="py-3 text-right">
+                      <td class="py-2.5 pr-4 whitespace-nowrap">
+                        <div class="font-medium text-[var(--link)]">${g.company}</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${g.id} · ${g.phone}</div>
+                      </td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap"><span class="bui-chip ${gType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${gType}</span></td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${g.contact}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">
+                        <div>${g.city}</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${g.postcode || '—'}</div>
+                      </td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${g.borough || '—'}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap tabular-nums"><strong>${g.activeJobs}</strong> active · ${g.totalJobs} total</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${statusBadge(g.status)}</td>
+                      <td class="py-2.5 text-right whitespace-nowrap">
                         <button data-open-giver="${g.id}" class="open-giver-btn px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Details</button>
                       </td>
                     </tr>
                   `;
-                  }).join('') : `<tr><td colspan="12" class="py-6 text-center text-[var(--muted-foreground)]">No Job Givers match the current filters.</td></tr>`}
+                  }).join('') : `<tr><td colspan="8" class="py-6 text-center text-[var(--muted-foreground)]">No Job Givers match the current filters.</td></tr>`}
                 </tbody>
               </table>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">Tip: Job Givers can be either <strong>Company</strong> accounts or <strong>Individual</strong> hirers. Click any row or <strong>Details</strong> to inspect profile, jobs, and postcode.</div>
           </div>
         </div>
       `;
@@ -2757,82 +2729,68 @@
       const hasTakerFilters = state.takerFilter !== 'all' || state.takerBoroughFilter !== 'all' || state.takerPostcodeFilter || state.takerPhoneFilter || state.takerSearch;
 
       return `
-        <div class="space-y-4">
-          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
-            <strong class="text-[var(--foreground)]">Privacy Rule (Doc 12):</strong> Management sees verification status and shift counts, while sensitive worker ID documents remain private to authorised Controllers unless separately granted.
-          </div>
-          ${renderBoroughSection(state.jobTakers, state.takerBoroughFilter, 'taker-borough-btn', 'Borough / Council & City Coverage — Available Workers & Registrations')}
+        <div class="space-y-3">
+          ${renderBoroughSection(state.jobTakers, state.takerBoroughFilter, 'taker-borough-btn', 'Borough / Council Coverage')}
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 ${['all', 'Verified', 'Pending Controller Check', 'More Info Requested'].map(f => `
                   <button data-taker-filter="${f}" class="taker-filter-btn px-3 py-1.5 rounded-[10px] border text-xs font-medium ${
                     state.takerFilter === f ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
                   }">${f === 'all' ? 'All' : f}</button>
                 `).join('')}
               </div>
-              <button id="open-create-taker-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] text-xs font-medium hover:opacity-95 transition shrink-0">
-                + New Job Taker
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs pt-2 border-t border-[var(--border)]">
-              <select id="taker-borough-select" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
-                <option value="all">All Boroughs / Councils</option>
-                ${takerBoroughs.map(b => `<option value="${b}" ${state.takerBoroughFilter === b ? 'selected' : ''}>${b}</option>`).join('')}
-              </select>
-              <input id="taker-postcode-filter" type="text" value="${state.takerPostcodeFilter}" placeholder="Filter UK Postcode (e.g. B4 6AA, M2)..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono" />
-              <input id="taker-phone-filter" type="text" value="${state.takerPhoneFilter}" placeholder="Filter Phone (e.g. +44 7700...)" class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
-              <div class="flex items-center gap-2">
-                <input id="taker-search-input" type="text" value="${state.takerSearch}" placeholder="Search worker, trade, city, council, postcode..." class="px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-0" />
-                ${hasTakerFilters ? `<button id="taker-clear-filters" type="button" class="boardui-btn-secondary px-2.5 py-2 rounded-[10px] shrink-0">Reset</button>` : ''}
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span class="text-[var(--muted-foreground)] tabular-nums" title="Doc 12: Raw worker IDs are restricted to authorised Controllers"><strong class="text-[var(--success)]">${availableWorkersCount}</strong>/${rows.length} available · IDs: Controller-only</span>
+                <button id="open-create-taker-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] font-medium hover:opacity-95 transition shrink-0">
+                  + New Job Taker
+                </button>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs">
-              <span>Showing <strong class="tabular-nums">${rows.length}</strong> worker(s) · <strong class="text-[var(--success)] tabular-nums">${availableWorkersCount}</strong> available (Verified)</span>
-              ${state.takerBoroughFilter !== 'all' ? `<span class="bui-chip bui-chip-primary">Council: ${state.takerBoroughFilter}</span>` : ''}
+            <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-[var(--border)]">
+              <input id="taker-postcode-filter" type="text" value="${state.takerPostcodeFilter}" placeholder="UK Postcode (e.g. B4 6AA)..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-mono w-full sm:w-44" />
+              <input id="taker-phone-filter" type="text" value="${state.takerPhoneFilter}" placeholder="Phone (+44 7700...)" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] w-full sm:w-44" />
+              <input id="taker-search-input" type="text" value="${state.takerSearch}" placeholder="Search worker, trade, city, council, phone, postcode..." class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] flex-1 min-w-[180px]" />
+              ${hasTakerFilters ? `<button id="taker-clear-filters" type="button" class="boardui-btn-secondary px-3 py-1.5 rounded-[10px] shrink-0">Reset</button>` : ''}
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                    <th class="py-2.5 pr-4 font-medium">ID</th>
-                    <th class="py-2.5 pr-4 font-medium">Worker Name</th>
-                    <th class="py-2.5 pr-4 font-medium">Phone</th>
-                    <th class="py-2.5 pr-4 font-medium">Role / Trade</th>
-                    <th class="py-2.5 pr-4 font-medium">City</th>
-                    <th class="py-2.5 pr-4 font-medium">Borough / Council</th>
-                    <th class="py-2.5 pr-4 font-medium">UK Postcode</th>
-                    <th class="py-2.5 pr-4 font-medium">Document Verification</th>
-                    <th class="py-2.5 pr-4 font-medium">Active Shifts</th>
-                    <th class="py-2.5 pr-4 font-medium">Completed</th>
-                    <th class="py-2.5 font-medium text-right">Action</th>
+                    <th class="py-2 pr-4 font-medium">Worker</th>
+                    <th class="py-2 pr-4 font-medium">Role / Trade</th>
+                    <th class="py-2 pr-4 font-medium">City · Postcode</th>
+                    <th class="py-2 pr-4 font-medium">Borough / Council</th>
+                    <th class="py-2 pr-4 font-medium">Verification</th>
+                    <th class="py-2 pr-4 font-medium">Shifts</th>
+                    <th class="py-2 font-medium text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${rows.length ? rows.map(t => `
                     <tr class="taker-row border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60 cursor-pointer" data-taker-id="${t.id}">
-                      <td class="py-3 pr-4 font-mono">${t.id}</td>
-                      <td class="py-3 pr-4 font-medium text-[var(--link)]">${t.name}</td>
-                      <td class="py-3 pr-4 tabular-nums text-[var(--muted-foreground)]">${t.phone}</td>
-                      <td class="py-3 pr-4">${t.trade}</td>
-                      <td class="py-3 pr-4 text-[var(--muted-foreground)]">${t.city}</td>
-                      <td class="py-3 pr-4">${t.borough || '—'}</td>
-                      <td class="py-3 pr-4 font-mono">${t.postcode || '—'}</td>
-                      <td class="py-3 pr-4">${statusBadge(t.docsStatus)}</td>
-                      <td class="py-3 pr-4 tabular-nums font-semibold">${t.activeShifts}</td>
-                      <td class="py-3 pr-4 tabular-nums">${t.completed}</td>
-                      <td class="py-3 text-right">
+                      <td class="py-2.5 pr-4 whitespace-nowrap">
+                        <div class="font-medium text-[var(--link)]">${t.name}</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${t.id} · ${t.phone}</div>
+                      </td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${t.trade}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">
+                        <div>${t.city}</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)] font-mono">${t.postcode || '—'}</div>
+                      </td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${t.borough || '—'}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap">${statusBadge(t.docsStatus)}</td>
+                      <td class="py-2.5 pr-4 whitespace-nowrap tabular-nums"><strong>${t.activeShifts}</strong> active · ${t.completed} done</td>
+                      <td class="py-2.5 text-right whitespace-nowrap">
                         <button data-open-taker="${t.id}" class="open-taker-btn px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Details</button>
                       </td>
                     </tr>
-                  `).join('') : `<tr><td colspan="11" class="py-6 text-center text-[var(--muted-foreground)]">No Job Takers match the current council, UK postcode, or phone filter.</td></tr>`}
+                  `).join('') : `<tr><td colspan="7" class="py-6 text-center text-[var(--muted-foreground)]">No Job Takers match the current council, UK postcode, or phone filter.</td></tr>`}
                 </tbody>
               </table>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">Tip: Click any row or <strong>Details</strong> to inspect worker profile, document status, and assigned shifts.</div>
           </div>
         </div>
       `;
