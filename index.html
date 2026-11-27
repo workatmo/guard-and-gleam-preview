@@ -416,6 +416,11 @@
         { id: 'WN-2', tag: 'Weekly & Monthly Availability', title: 'Are You Free Next Week / Next Month / Mon–Sun?', text: 'Are you free next week, next month, or on Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday? Open the app or website and book your shifts now.', time: '18 mins ago', action: 'browse-shifts' },
         { id: 'WN-3', tag: 'Urgent Night Shift Today', title: 'Are You Free for Night Shift Today?', text: 'We need your help covering a night shift today (20:00–06:00). Please help by booking the shift now (subject to 11h daily rest compliance).', time: '1 hr ago', action: 'browse-shifts' }
       ],
+      portalSafetyAck: false,
+      safetyIncidents: [
+        { id: 'SAFE-102', type: 'Site Hazard', reporter: 'Priya Nair (Job Taker)', job: 'JOB-8820', detail: 'Wet floor near Floor 5 kitchenette — caution cone & non-slip mats placed.', time: '18:35', status: 'Resolved' },
+        { id: 'SAFE-101', type: 'Lone-Worker Check-In', reporter: 'Daniel Okafor (Job Taker)', job: 'JOB-8821', detail: 'Night Gate lone-worker hourly safety check-in confirmed.', time: '20:30', status: 'Safe' }
+      ],
       sidebarCollapsed: false,
       mobileNavOpen: false,
       navQuery: '',
@@ -3071,6 +3076,15 @@
                     <div class="text-[var(--muted-foreground)]">Contact Instructions</div>
                     <div class="mt-0.5">${job.contactInstructions}</div>
                   </div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[var(--muted-foreground)]">Site Safety: Risk Assessment, COSHH / PPE &amp; Lone Working</span>
+                      <span class="bui-chip bui-chip-lime">H&amp;S Pre-Shift Check Required</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${(job.safetyChecks || ['Risk Assessment (Slippery Floors / Heights / Lifting)', 'COSHH Chemicals & PPE (Gloves, Masks, Goggles)', 'Basic H&S Training Verified', 'Lone-Worker Check-In & Panic Button']).map(s => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[11px]">${s}</span>`).join('')}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -3264,6 +3278,22 @@
                   <div class="sm:col-span-2">
                     <label class="block text-[var(--muted-foreground)] mb-1">Job Description *</label>
                     <textarea id="new-job-desc" rows="2" required placeholder="Describe duties, arrival instructions, or access details..." class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"></textarea>
+                  </div>
+                  <div class="sm:col-span-2 pt-2 border-t border-[var(--border)] space-y-2">
+                    <label class="block text-[var(--muted-foreground)] font-medium">Site Safety: Risk Assessment, COSHH Chemicals / PPE &amp; Lone Working</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${[
+                        'Risk Assessment: Slippery floors / Heights / Lifting',
+                        'COSHH Rules: Chemical safety + Gloves / Masks / Goggles',
+                        'Basic Health & Safety Training Required (Pre-1st Shift)',
+                        'Lone Working: Scheduled Check-Ins & SOS Panic Button'
+                      ].map((item, idx) => `
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] cursor-pointer">
+                          <input type="checkbox" id="new-job-safety-${idx}" value="${item}" checked class="new-job-safety-chk accent-[var(--primary)]" />
+                          <span>${item}</span>
+                        </label>
+                      `).join('')}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3696,6 +3726,28 @@
                 <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Total Hours Worked</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.totalHoursWorked ?? 0}h</div></div>
                 <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Total Earnings</div><div class="text-2xl font-semibold mt-1 tabular-nums text-[var(--success)]">${gbp(taker.totalEarningsGbp ?? 0)}</div></div>
                 <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Active / Upcoming Shifts</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.activeShifts}</div></div>
+              </div>
+
+              <!-- Health & Safety, COSHH & Lone Working Controls -->
+              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-sm">Health &amp; Safety, COSHH &amp; Lone Working</span>
+                    <span class="bui-chip bui-chip-lime">Basic H&amp;S Training: Verified (Pre-1st Shift)</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button id="portal-safety-check-btn" type="button" class="px-3 py-1.5 rounded-[10px] font-medium border transition ${
+                      state.portalSafetyAck ? 'bui-chip-lime border-transparent' : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]'
+                    }">${state.portalSafetyAck ? '✓ Risk Assessment &amp; COSHH PPE Confirmed' : 'Confirm Site Risk Assessment &amp; COSHH'}</button>
+                    <button id="portal-lone-checkin-btn" type="button" class="boardui-btn-secondary px-3 py-1.5 rounded-[10px] font-medium">Lone-Worker Check-In</button>
+                    <button id="portal-report-accident-btn" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--card)] border border-[var(--border)] hover:border-[var(--warning)] font-medium">Report Accident / Hazard</button>
+                    <button id="portal-panic-btn" type="button" class="boardui-btn-danger px-3 py-1.5 rounded-[10px] font-semibold">SOS Panic Button</button>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+                  <span>Checks: Slippery floors, heights, lifting · COSHH dangerous chemicals &amp; PPE (gloves, masks, goggles) · Solo night check-ins</span>
+                  <span>Latest log: <strong class="text-[var(--foreground)]">${state.safetyIncidents[0]?.type || 'Check-In'}</strong> — ${state.safetyIncidents[0]?.detail || 'All clear'} (${state.safetyIncidents[0]?.time || '—'})</span>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -4457,6 +4509,7 @@
           const bookingMethod = document.getElementById('new-job-booking').value;
           const peopleRequired = Number(document.getElementById('new-job-people').value) || 1;
           const controller = document.getElementById('new-job-controller').value;
+          const safetyChecks = [...document.querySelectorAll('.new-job-safety-chk:checked')].map(el => el.value);
           const newId = `JOB-${8823 + state.jobs.length - 6}`;
           state.jobs.unshift({
             id: newId, title, giver, giverContact, creatorType, taker: 'Unassigned', takerDocs: 'N/A', controller,
@@ -4464,7 +4517,7 @@
             bookingStatus: 'Open (0 Applicants)', status: 'Open', arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending',
             arrivalMethod: 'In-app Arrival + Photo', description, requirements: 'Verified ID & site briefing required.',
             contactInstructions: `Contact ${giverContact} at location postcode ${postcode}.`, rateGbp, invoiceRef: 'Unbilled',
-            giverPhotos: 0, takerPhotos: 0, photos: [], calls: [], decisions: [],
+            safetyChecks, giverPhotos: 0, takerPhotos: 0, photos: [], calls: [], decisions: [],
             timeline: [{ actor: `${giver} (${creatorType})`, time: 'Just now', event: `Job created for postcode ${postcode} (${borough})` }]
           });
           state.creatingJob = false;
@@ -4663,6 +4716,90 @@
           }
         };
       });
+      const safetyCheckBtn = document.getElementById('portal-safety-check-btn');
+      if (safetyCheckBtn) {
+        safetyCheckBtn.onclick = () => {
+          state.portalSafetyAck = !state.portalSafetyAck;
+          showToast(state.portalSafetyAck ? 'Site Risk Assessment & COSHH PPE check confirmed' : 'Pre-shift safety check reset');
+          renderAll();
+        };
+      }
+      const loneCheckBtn = document.getElementById('portal-lone-checkin-btn');
+      if (loneCheckBtn) {
+        loneCheckBtn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          state.safetyIncidents.unshift({
+            id: `SAFE-${103 + state.safetyIncidents.length}`, type: 'Lone-Worker Check-In',
+            reporter: `${taker.name} (Job Taker)`, job: 'Active Shift',
+            detail: `Lone-worker check-in confirmed safe at ${taker.postcode}.`, time: 'Just now', status: 'Safe'
+          });
+          state.controllerUpdatesFeed.unshift({
+            id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.id,
+            type: 'Lone-Worker Safe', note: `${taker.name} completed scheduled lone-worker safety check-in (${taker.postcode}).`, time: 'Just now'
+          });
+          showToast(`Lone-worker check-in recorded for ${taker.name}`);
+          renderAll();
+        };
+      }
+      const panicBtn = document.getElementById('portal-panic-btn');
+      if (panicBtn) {
+        panicBtn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          state.safetyIncidents.unshift({
+            id: `SAFE-${103 + state.safetyIncidents.length}`, type: 'SOS PANIC ALERT',
+            reporter: `${taker.name} (Job Taker)`, job: 'URGENT',
+            detail: `Panic button triggered from ${taker.city} (${taker.postcode}) — Controller immediate call dispatched.`, time: 'Just now', status: 'Escalated'
+          });
+          state.controllerUpdatesFeed.unshift({
+            id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: 'SOS-ALERT',
+            type: 'Panic Escalation', note: `URGENT SOS Panic Alert triggered by ${taker.name} (${taker.phone}, ${taker.postcode})!`, time: 'Just now'
+          });
+          state.notificationsUnread = true;
+          showToast(`SOS ALERT sent to Control Room (${taker.controller})`);
+          renderAll();
+        };
+      }
+      const reportAccBtn = document.getElementById('portal-report-accident-btn');
+      if (reportAccBtn) {
+        reportAccBtn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          openModal(`Report Accident or Site Hazard — ${taker.name}`, `
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[var(--muted-foreground)] mb-1">Report Type</label>
+                <select id="safety-report-type" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+                  <option value="Site Hazard">Site Hazard (Slippery floor, height, lighting, electrical)</option>
+                  <option value="COSHH / Chemical Exposure">COSHH / Chemical Spill or PPE Issue</option>
+                  <option value="Worker Injury / Accident">Worker Injury / Accident Report</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[var(--muted-foreground)] mb-1">Details &amp; Location *</label>
+                <textarea id="safety-report-desc" rows="3" class="w-full px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]" placeholder="Describe the injury, slippery floor, missing PPE, or hazard..."></textarea>
+              </div>
+              <div class="flex justify-end"><button id="safety-report-submit" class="boardui-btn-primary px-4 py-1.5 rounded-lg font-medium">Submit Report to Controller</button></div>
+            </div>
+          `);
+          document.getElementById('safety-report-submit').onclick = () => {
+            const rType = document.getElementById('safety-report-type').value;
+            const desc = document.getElementById('safety-report-desc').value.trim();
+            if (!desc) { showToast('Please describe the accident or hazard'); return; }
+            state.safetyIncidents.unshift({
+              id: `SAFE-${103 + state.safetyIncidents.length}`, type: rType,
+              reporter: `${taker.name} (Job Taker)`, job: taker.postcode,
+              detail: desc, time: 'Just now', status: 'Under Controller Review'
+            });
+            state.controllerUpdatesFeed.unshift({
+              id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode,
+              type: rType, note: `${taker.name} reported ${rType}: ${desc}`, time: 'Just now'
+            });
+            state.notificationsUnread = true;
+            closeModal();
+            showToast(`${rType} submitted to Control Room`);
+            renderAll();
+          };
+        };
+      }
     }
 
     function renderAll() {
