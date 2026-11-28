@@ -411,6 +411,7 @@
       portalTakerId: 'JT-501',
       portalJobSearch: '',
       workerNotifications: [
+        { id: 'WN-0', tag: 'Pre-End Reminder (22:45)', title: 'Book off in 15 minutes', text: 'Your active shift ends at 23:00. Finish your checks and book off on time from the app.', time: '15 mins left', action: 'browse-shifts' },
         { id: 'WN-1', tag: 'Borough / Council Queue', title: 'Cleaning & Security Shifts in Queue', text: 'Shifts are waiting for your service in Birmingham City Council & Trafford Council queue — please turn on your green availability to accept.', time: 'Just now', action: 'enable-green' },
         { id: 'WN-2', tag: 'Weekly & Monthly Availability', title: 'Are You Free Next Week / Next Month / Mon–Sun?', text: 'Are you free next week, next month, or on Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday? Open the app or website and book your shifts now.', time: '18 mins ago', action: 'browse-shifts' },
         { id: 'WN-3', tag: 'Urgent Night Shift Today', title: 'Are You Free for Night Shift Today?', text: 'We need your help covering a night shift today (20:00–06:00). Please help by booking the shift now (subject to 11h daily rest compliance).', time: '1 hr ago', action: 'browse-shifts' }
@@ -3974,13 +3975,23 @@
                 </div>
               </div>
 
-              <!-- Counters Row -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Jobs Worked (Completed)</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.completed}</div></div>
-                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Total Hours Worked</div><div class="text-2xl font-semibold mt-1 tabular-nums">${taker.totalHoursWorked ?? 0}h</div></div>
-                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Total Earnings</div><div class="text-2xl font-semibold mt-1 tabular-nums text-[var(--success)]">${gbp(taker.totalEarningsGbp ?? 0)}</div></div>
+              <!-- Counters Row (Earnings + GOV.UK Holiday Pay 12.07% & Redundancy Pay Reserve) -->
+              ${(() => {
+                const baseEarn = taker.totalEarningsGbp ?? 0;
+                const holidayAccrued = Math.round(baseEarn * 0.1207);
+                const redundancyReserve = Math.round(baseEarn * 0.035);
+                const joinedYr = Number(String(taker.joined || '2026').slice(0, 4)) || 2026;
+                const serviceYears = Math.max(0, 2026 - joinedYr);
+                const redundancyEligible = serviceYears >= 2;
+                return `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Jobs Worked · Hours</div><div class="text-xl font-semibold mt-1 tabular-nums">${taker.completed} jobs · ${taker.totalHoursWorked ?? 0}h</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40"><div class="text-[var(--muted-foreground)]">Base Earned Pay</div><div class="text-xl font-semibold mt-1 tabular-nums text-[var(--success)]">${gbp(baseEarn)}</div><div class="text-[10px] text-[var(--muted-foreground)]">Withdrawable per pay cycle</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Holiday Pay (12.07% GOV.UK)</div><div class="text-xl font-semibold mt-1 tabular-nums">+${gbp(holidayAccrued)}</div><div class="text-[10px] text-[var(--warning)]">🔒 Unlocks on leave-period eligibility</div></div>
+                <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">Redundancy Reserve (GOV.UK)</div><div class="text-xl font-semibold mt-1 tabular-nums">+${gbp(redundancyReserve)}</div><div class="text-[10px] ${redundancyEligible ? 'text-[#22c55e]' : 'text-[var(--muted-foreground)]'}">${redundancyEligible ? '✓ 2+ yrs service unlocked' : '🔒 Unlocks after 2 yrs service'}</div></div>
                 <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">On-Shift Ops Status</div><div class="text-sm font-semibold mt-1.5">${state.portalOnShift ? '<span class="text-[#22c55e]">● On Shift Live</span>' : 'Pre-Start / Accepted'}</div><div class="text-[11px] text-[var(--muted-foreground)]">Check calls ${state.portalCheckCalls.filter(c => c.status === 'Completed').length}/${state.portalCheckCalls.length} · NFC ${state.portalNfcTags.length} · QR ${state.portalQrScans.length}</div></div>
-              </div>
+              </div>`;
+              })()}
 
               ${sv === 'home' ? `
                 <!-- TODAY'S SHIFT Card -->
@@ -4009,8 +4020,14 @@
                   ` : ''}
                   ${state.portalOnShift ? `
                     <div class="space-y-1.5">
-                      <div class="flex items-center justify-between text-[11px]"><span class="text-[#22c55e] font-medium">Control room live location active until book-off</span><span>Ends in 07h 48m</span></div>
-                      <div class="h-2 rounded-full bg-[var(--card)] overflow-hidden"><div class="h-full w-1/5 bg-[#22c55e]"></div></div>
+                      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <span class="text-[#22c55e] font-medium">Control room live location active until book-off</span>
+                        <div class="flex items-center gap-2">
+                          <button type="button" id="taker-selfie-needed-btn" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]">📸 Book-on selfie needed</button>
+                          <span class="font-mono text-[#ef4444]">Shift ending · 23:00 (Overrun 0m watch)</span>
+                        </div>
+                      </div>
+                      <div class="h-2 rounded-full bg-[var(--card)] overflow-hidden"><div class="h-full w-11/12 bg-[#22c55e]"></div></div>
                     </div>
                   ` : `
                     <div class="p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -4394,16 +4411,20 @@
                   <div class="space-y-2">
                     ${(taker.workHistory || []).filter(h => state.portalHistoryStatus === 'All' || normMatch(h.status, state.portalHistoryStatus)).map(h => {
                       const hBrk = getShiftBreakInfo(null, h.hours);
+                      const hHol = Math.round(h.earningsGbp * 0.1207);
                       return `
-                      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2">
+                      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div class="font-medium">${h.title} <span class="font-mono text-[var(--muted-foreground)]">(${h.id})</span></div>
                           <div class="text-[var(--muted-foreground)]">${h.date} · ${h.site} · ${h.hours}h</div>
-                          <div class="mt-1">${hBrk.badgeHtml}</div>
+                          <div class="mt-1 flex flex-wrap items-center gap-1.5">${hBrk.badgeHtml}<span class="bui-chip bui-chip-neutral">+${gbp(hHol)} Holiday (12.07% Locked)</span></div>
                         </div>
-                        <div class="text-right">
-                          <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
-                          ${statusBadge(h.status)}
+                        <div class="flex items-center gap-3">
+                          <div class="text-right">
+                            <div class="font-semibold tabular-nums text-[var(--success)]">${gbp(h.earningsGbp)}</div>
+                            ${statusBadge(h.status)}
+                          </div>
+                          <button type="button" data-hist-id="${h.id}" class="hist-detail-btn px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium hover:border-[var(--primary)]">Details / Query</button>
                         </div>
                       </div>`;
                     }).join('')}
@@ -5477,10 +5498,44 @@
         document.getElementById('loc-send-sms').onclick = () => { closeModal(); showToast(`SMS location link prepared for ${taker.controller} (${taker.postcode})`); };
         document.getElementById('loc-open-maps').onclick = () => { closeModal(); showToast(`Opened ${taker.postcode} directions in Maps`); };
       };
-      ['taker-location-modal-btn', 'taker-quick-location', 'taker-quick-location-2', 'taker-navigate-site-btn'].forEach(id => {
+      ['taker-location-modal-btn', 'taker-quick-location', 'taker-quick-location-2'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.onclick = openLocationShareModal;
       });
+      const navSiteBtn = document.getElementById('taker-navigate-site-btn');
+      if (navSiteBtn) {
+        navSiteBtn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          const job = state.jobs.find(j => j.taker === taker.name) || state.jobs[0];
+          const siteAddr = job ? `${job.title} — ${job.postcode}` : `${taker.city} ${taker.postcode}`;
+          openModal(`Directions by site name — ${siteAddr}`, `
+            <div class="space-y-2 text-xs">
+              <button type="button" onclick="showToast('Opening Google Maps turn-by-turn directions'); closeModal();" class="w-full p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-left hover:border-[var(--primary)]"><strong>🗺️ Google Maps</strong><div class="text-[var(--muted-foreground)]">Turn-by-turn directions</div></button>
+              <button type="button" onclick="showToast('Opening Waze navigation / web fallback'); closeModal();" class="w-full p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-left hover:border-[var(--primary)]"><strong>🚗 Waze</strong><div class="text-[var(--muted-foreground)]">Opens Waze if installed</div></button>
+              <button type="button" onclick="showToast('Opened Google Maps web page in browser'); closeModal();" class="w-full p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-left hover:border-[var(--primary)]"><strong>🌐 Open in browser</strong><div class="text-[var(--muted-foreground)]">Google Maps web page</div></button>
+              <button type="button" onclick="showToast('Copied: ${siteAddr}'); closeModal();" class="w-full p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-left hover:border-[var(--primary)]"><strong>📋 Copy address</strong><div class="text-[var(--muted-foreground)] font-mono">${siteAddr}</div></button>
+            </div>
+          `);
+        };
+      }
+      const selfieNeededBtn = document.getElementById('taker-selfie-needed-btn');
+      if (selfieNeededBtn) {
+        selfieNeededBtn.onclick = () => {
+          openModal('Book-on selfie needed', `
+            <div class="space-y-3 text-xs">
+              <p class="text-[var(--muted-foreground)]">Your office needs a clear photo of you on site: face visible, holding or wearing your SIA badge.</p>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div>1. Hold the phone at eye level</div>
+                <div>2. Make sure your badge is readable</div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal();" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">Later</button>
+                <button type="button" onclick="closeModal(); showToast('On-site SIA badge selfie captured &amp; synced to office');" class="boardui-btn-primary px-4 py-2 rounded-lg font-semibold">Take selfie</button>
+              </div>
+            </div>
+          `);
+        };
+      }
 
       const openCallOfficeModal = () => {
         const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
@@ -5610,14 +5665,30 @@
           const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
           openModal('Finish your shift?', `
             <div class="space-y-3">
-              <p class="text-[var(--muted-foreground)]">Your shift is scheduled until 23:00. Booking off early is recorded for your office and stops live location sharing.</p>
-              <div class="flex justify-end gap-2">
+              <p class="text-[var(--muted-foreground)]">This books you off and stops location sharing. Your office is notified straight away.</p>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+                <div class="font-semibold text-[var(--warning)]">Off-Site Book-Off Exception Check</div>
+                <div>If phone GPS does not match the site when booking off: <strong>1. Stand where the site is clearly visible</strong> · <strong>2. Include a sign or landmark</strong> (stamped with time &amp; location).</div>
+              </div>
+              <div class="flex flex-wrap justify-end gap-2">
                 <button type="button" id="stay-on-shift-btn" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] font-medium">Stay on shift</button>
+                <button type="button" id="confirm-bookoff-photo-btn" class="boardui-btn-primary px-3.5 py-2 rounded-lg font-semibold">📷 Take Surroundings Photo &amp; Finish</button>
                 <button type="button" id="confirm-finish-early-btn" class="boardui-btn-danger px-4 py-2 rounded-lg font-semibold">Finish early</button>
               </div>
             </div>
           `);
           document.getElementById('stay-on-shift-btn').onclick = closeModal;
+          document.getElementById('confirm-bookoff-photo-btn').onclick = () => {
+            state.portalOnShift = false;
+            state.portalTakerSubView = 'home';
+            state.controllerUpdatesFeed.unshift({
+              id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: taker.postcode,
+              type: 'Shift Booked Off (Landmark Photo)', note: `${taker.name} booked off with timestamped site surroundings + SIA photo.${state.portalSharePhotosAfterCapture ? ' (Auto-shared to office)' : ''}`, time: 'Just now'
+            });
+            closeModal();
+            showToast(state.portalSharePhotosAfterCapture ? 'Shift finished! Surroundings photo uploaded + Share sheet opened.' : 'Shift finished! Book-off landmark photo uploaded.');
+            renderAll();
+          };
           document.getElementById('confirm-finish-early-btn').onclick = () => {
             state.portalOnShift = false;
             state.portalTakerSubView = 'home';
@@ -5626,11 +5697,41 @@
               type: 'Booked Off Early', note: `${taker.name} finished shift early and stopped control-room location sharing.`, time: 'Just now'
             });
             closeModal();
-            showToast('Booked off shift (recorded for office)');
+            showToast('Booked off early (recorded for office)');
             renderAll();
           };
         };
       }
+      document.querySelectorAll('.hist-detail-btn').forEach(btn => {
+        btn.onclick = () => {
+          const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
+          const h = (taker.workHistory || []).find(x => x.id === btn.dataset.histId);
+          if (!h) return;
+          const hol = Math.round(h.earningsGbp * 0.1207);
+          openModal(`${h.title} — ${h.status}`, `
+            <div class="space-y-3 text-xs">
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div><strong>Scheduled:</strong> ${h.date} · <strong>Hours:</strong> ${h.hours}h</div>
+                <div><strong>Site:</strong> ${h.site} · <strong>Ref:</strong> <span class="font-mono">${h.id}</span></div>
+                <div><strong>Base Earned:</strong> ${gbp(h.earningsGbp)} · <strong>12.07% Holiday Pay:</strong> +${gbp(hol)} (Locked until qualifying leave period)</div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal();" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">Close</button>
+                <button type="button" id="hist-query-office-btn" class="boardui-btn-primary px-4 py-2 rounded-lg font-semibold">📞 Query with office (01384 732247)</button>
+              </div>
+            </div>
+          `);
+          document.getElementById('hist-query-office-btn').onclick = () => {
+            state.controllerUpdatesFeed.unshift({
+              id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: h.id,
+              type: 'Shift Query Logged', note: `${taker.name} queried completed shift ${h.id} (${h.hours}h) with office.`, time: 'Just now'
+            });
+            closeModal();
+            showToast(`Opened Query with office for ${h.id} (01384 732247)`);
+            renderAll();
+          };
+        };
+      });
 
       const manualCcBtn = document.getElementById('taker-manual-checkcall-btn');
       if (manualCcBtn) {
