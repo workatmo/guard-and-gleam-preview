@@ -485,6 +485,7 @@
       jobPostcodeFilter: '',
       creatingJob: false,
       newJobCreatorType: 'Company',
+      newJobOver12Weeks: false,
       regFilter: 'all',
       regBoroughFilter: 'all',
       regPostcodeFilter: '',
@@ -3216,17 +3217,40 @@
                     <div class="mt-0.5 leading-relaxed">${job.description}</div>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
-                    <div class="text-[var(--muted-foreground)]">Requirements</div>
-                    <div class="mt-0.5">${job.requirements}</div>
+                    <div class="text-[var(--muted-foreground)]">Start Date &amp; Assignment Duration</div>
+                    <div class="mt-0.5 font-medium">${job.date} · ${job.duration || 'Single Shift (1 Day)'} ${job.over12Weeks ? '<span class="bui-chip bui-chip-amber ml-1">Over 12 Weeks (AWR Equal Pay)</span>' : '<span class="bui-chip bui-chip-neutral ml-1">&le; 12 Weeks</span>'}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                    <div class="text-[var(--muted-foreground)]">Qualifications Needed</div>
+                    <div class="mt-0.5">${job.qualificationsNeeded || job.requirements || 'Valid SIA / Right-to-Work'}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                    <div class="text-[var(--muted-foreground)]">Known Site Risks</div>
+                    <div class="mt-0.5">${job.knownRisks || 'Standard site hazards — complete Risk Assessment before shift'}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                    <div class="text-[var(--muted-foreground)]">Expenses Covered</div>
+                    <div class="mt-0.5">${job.expenses || 'None (Standard Rate Only)'}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2">
+                    <div class="text-[var(--muted-foreground)]">Equal Pay After 12 Weeks (AWR — Conduct Regulations Sec. 7)</div>
+                    ${job.over12Weeks ? `
+                      <div class="mt-1 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        <div><strong>Pay &amp; Allowances:</strong> ${job.awrPayRates || 'Standard parity rate'}</div>
+                        <div><strong>Bonus Schemes:</strong> ${job.awrBonus || 'None'}</div>
+                        <div><strong>Vouchers:</strong> ${job.awrVouchers || 'None'}</div>
+                        <div><strong>Holiday Entitlement:</strong> ${job.awrHoliday || '28 days / 12.07%'}</div>
+                      </div>
+                    ` : `<div class="mt-0.5 text-[var(--muted-foreground)]">Short-term assignment (&le; 12 weeks). AWR pay rates, bonuses, vouchers &amp; holiday parity become required if extended past 12 weeks.</div>`}
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
                     <div class="text-[var(--muted-foreground)]">Contact Instructions</div>
                     <div class="mt-0.5">${job.contactInstructions}</div>
                   </div>
-                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2 space-y-1.5">
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <span class="text-[var(--muted-foreground)]">Site Safety: Risk Assessment, COSHH / PPE &amp; Lone Working</span>
-                      <span class="bui-chip bui-chip-lime">H&amp;S Pre-Shift Check Required</span>
+                      <span class="bui-chip bui-chip-lime">Pre-Shift Check Req</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                       ${(job.safetyChecks || ['Risk Assessment (Slippery Floors / Heights / Lifting)', 'COSHH Chemicals & PPE (Gloves, Masks, Goggles)', 'Basic H&S Training Verified', 'Lone-Worker Check-In & Panic Button']).map(s => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[11px]">${s}</span>`).join('')}
@@ -3391,17 +3415,13 @@
                     <label class="block text-[var(--muted-foreground)] mb-1">${isInd ? 'Contact Phone / Name *' : 'Site Duty Contact *'}</label>
                     <input id="new-job-contact" required type="text" placeholder="${isInd ? 'e.g., Oliver Bennett (+44 7700 900745)' : 'e.g., Hannah Clarke'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                   </div>
-                  <div>
-                    <label class="block text-[var(--muted-foreground)] mb-1">Job Date *</label>
-                    <input id="new-job-date" required type="date" value="2026-11-28" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
-                  </div>
                   <div class="sm:col-span-2">
-                    <label class="block text-[var(--muted-foreground)] mb-1">Job Location Street Address *</label>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Hirer Identity &amp; Job Location Street Address *</label>
                     <input id="new-job-site" required type="text" placeholder="${isInd ? 'e.g., 14 Queen\'s Gate Gardens, Kensington' : 'e.g., Trafford Park Distribution Hub, Unit 4'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                   </div>
-                  <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                  <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
                     <div>
-                      <label class="block text-[var(--muted-foreground)] mb-1">Job Location UK Postcode * <span class="text-[var(--warning)]">(Important)</span></label>
+                      <label class="block text-[var(--muted-foreground)] mb-1">Job Location UK Postcode *</label>
                       <input id="new-job-postcode" required type="text" placeholder="e.g., SW7 2AZ" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)] font-mono uppercase" />
                     </div>
                     <div>
@@ -3414,17 +3434,76 @@
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[var(--muted-foreground)] mb-1">Shift Hours *</label>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Start Date *</label>
+                    <input id="new-job-date" required type="date" value="2026-11-28" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Assignment Duration * <span class="text-[var(--muted-foreground)]">(Conduct Regs)</span></label>
+                    <select id="new-job-duration" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                      <option value="Single Shift (1 Day)" ${!state.newJobOver12Weeks ? 'selected' : ''}>Single Shift (1 Day)</option>
+                      <option value="1 to 4 Weeks">1 to 4 Weeks</option>
+                      <option value="5 to 12 Weeks">5 to 12 Weeks</option>
+                      <option value="Over 12 Weeks (Ongoing)" ${state.newJobOver12Weeks ? 'selected' : ''}>Over 12 Weeks / Ongoing (AWR Equal Pay)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">The Role &amp; Hours *</label>
                     <input id="new-job-shift" required type="text" value="18:00–23:00" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
-                    <div class="text-[11px] text-[var(--muted-foreground)] mt-1">UK Break Rule: shifts over 6 hours automatically show a <strong>Min 20-min break</strong>.</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)] mt-1">UK Break Rule: shifts &gt;6h auto-show <strong>Min 20-min break</strong>.</div>
                   </div>
                   <div>
                     <label class="block text-[var(--muted-foreground)] mb-1">Rate (£ GBP) *</label>
                     <input id="new-job-rate" required type="number" min="20" value="160" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
                   </div>
                   <div class="sm:col-span-2">
+                    <label class="block text-[var(--muted-foreground)] mb-1">Qualifications Needed * <span class="text-[var(--muted-foreground)]">(SIA, DBS, COSHH, CSCS)</span></label>
+                    <input id="new-job-qualifications" required type="text" placeholder="e.g., Valid SIA Door Supervisor Licence + Basic H&S Training" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Known Site Risks * <span class="text-[var(--muted-foreground)]">(Conduct Regs)</span></label>
+                    <input id="new-job-known-risks" required type="text" placeholder="e.g., Slippery floors, lone night work, public interface" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Expenses Covered *</label>
+                    <input id="new-job-expenses" required type="text" value="None (or travel/parking reimbursed)" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div class="sm:col-span-2">
                     <label class="block text-[var(--muted-foreground)] mb-1">Job Description *</label>
                     <textarea id="new-job-desc" rows="2" required placeholder="Describe duties, arrival instructions, or access details..." class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"></textarea>
+                  </div>
+
+                  <!-- Past 12 Weeks (AWR Equal Pay Since 6 April 2020) -->
+                  <div class="sm:col-span-2 p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div class="font-semibold">3. Assignment Over 12 Weeks? (Equal Pay — Conduct / AWR)</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)]">Since 6 April 2020 everyone gets equal pay after 12 weeks. Required once an assignment will go past 12 weeks.</div>
+                      </div>
+                      <label class="inline-flex items-center gap-2 font-medium cursor-pointer">
+                        <input id="new-job-over12" type="checkbox" ${state.newJobOver12Weeks ? 'checked' : ''} class="accent-[var(--primary)]" />
+                        <span>Over 12 Weeks (Show Equal Pay Fields)</span>
+                      </label>
+                    </div>
+                    ${state.newJobOver12Weeks ? `
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[var(--border)]">
+                        <div>
+                          <label class="block text-[var(--muted-foreground)] mb-1">Hirer's Pay Rates &amp; Allowances *</label>
+                          <input id="new-job-awr-pay" required type="text" placeholder="e.g., £15.50/hr comparable rate + £1.50/hr night allowance" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)]" />
+                        </div>
+                        <div>
+                          <label class="block text-[var(--muted-foreground)] mb-1">Bonus Schemes *</label>
+                          <input id="new-job-awr-bonus" required type="text" placeholder="e.g., Quarterly attendance bonus or None" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)]" />
+                        </div>
+                        <div>
+                          <label class="block text-[var(--muted-foreground)] mb-1">Vouchers *</label>
+                          <input id="new-job-awr-vouchers" required type="text" placeholder="e.g., Meal / transport vouchers or None" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)]" />
+                        </div>
+                        <div>
+                          <label class="block text-[var(--muted-foreground)] mb-1">Holiday Entitlement *</label>
+                          <input id="new-job-awr-holiday" required type="text" placeholder="e.g., 28 days / 5.6 weeks (12.07% pro-rata)" class="w-full px-3 py-2 rounded-[10px] bg-[var(--card)] border border-[var(--border)]" />
+                        </div>
+                      </div>
+                    ` : ''}
                   </div>
                   <div class="sm:col-span-2 pt-2 border-t border-[var(--border)] space-y-2">
                     <label class="block text-[var(--muted-foreground)] font-medium">Site Safety: Risk Assessment, COSHH Chemicals / PPE &amp; Lone Working</label>
@@ -5057,6 +5136,20 @@
       document.querySelectorAll('.new-job-creator-card').forEach(btn => {
         btn.onclick = () => { state.newJobCreatorType = btn.dataset.jobCreatorType; renderAll(); };
       });
+      const jobDurationSel = document.getElementById('new-job-duration');
+      if (jobDurationSel) {
+        jobDurationSel.onchange = e => {
+          state.newJobOver12Weeks = e.target.value.includes('Over 12 Weeks');
+          renderAll();
+        };
+      }
+      const jobOver12Chk = document.getElementById('new-job-over12');
+      if (jobOver12Chk) {
+        jobOver12Chk.onchange = e => {
+          state.newJobOver12Weeks = e.target.checked;
+          renderAll();
+        };
+      }
       const createJobForm = document.getElementById('create-job-form');
       if (createJobForm) {
         createJobForm.onsubmit = (e) => {
@@ -5066,12 +5159,21 @@
           const giver = document.getElementById('new-job-giver').value.trim();
           const giverContact = document.getElementById('new-job-contact').value.trim();
           const date = document.getElementById('new-job-date').value;
+          const duration = document.getElementById('new-job-duration')?.value || 'Single Shift (1 Day)';
+          const over12Weeks = Boolean(state.newJobOver12Weeks || duration.includes('Over 12 Weeks'));
           const siteRaw = document.getElementById('new-job-site').value.trim();
           const postcode = document.getElementById('new-job-postcode').value.trim().toUpperCase();
           const city = document.getElementById('new-job-city').value.trim();
           const borough = document.getElementById('new-job-borough').value.trim();
           const shift = document.getElementById('new-job-shift').value.trim();
           const rateGbp = Number(document.getElementById('new-job-rate').value) || 120;
+          const qualificationsNeeded = document.getElementById('new-job-qualifications')?.value.trim() || 'Verified ID & site briefing';
+          const knownRisks = document.getElementById('new-job-known-risks')?.value.trim() || 'Standard site risk assessment required';
+          const expenses = document.getElementById('new-job-expenses')?.value.trim() || 'None';
+          const awrPayRates = document.getElementById('new-job-awr-pay')?.value.trim() || '';
+          const awrBonus = document.getElementById('new-job-awr-bonus')?.value.trim() || '';
+          const awrVouchers = document.getElementById('new-job-awr-vouchers')?.value.trim() || '';
+          const awrHoliday = document.getElementById('new-job-awr-holiday')?.value.trim() || '';
           const description = document.getElementById('new-job-desc').value.trim();
           const bookingMethod = document.getElementById('new-job-booking').value;
           const peopleRequired = Number(document.getElementById('new-job-people').value) || 1;
@@ -5080,14 +5182,16 @@
           const newId = `JOB-${8823 + state.jobs.length - 6}`;
           state.jobs.unshift({
             id: newId, title, giver, giverContact, creatorType, taker: 'Unassigned', takerDocs: 'N/A', controller,
-            site: `${siteRaw}, ${city} ${postcode}`, city, borough, postcode, date, shift, peopleRequired, bookingMethod,
+            site: `${siteRaw}, ${city} ${postcode}`, city, borough, postcode, date, duration, over12Weeks, shift, peopleRequired, bookingMethod,
             bookingStatus: 'Open (0 Applicants)', status: 'Open', arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending',
-            arrivalMethod: 'In-app Arrival + Photo', description, requirements: 'Verified ID & site briefing required.',
+            arrivalMethod: 'In-app Arrival + Photo', description, requirements: qualificationsNeeded,
+            qualificationsNeeded, knownRisks, expenses, awrPayRates, awrBonus, awrVouchers, awrHoliday,
             contactInstructions: `Contact ${giverContact} at location postcode ${postcode}.`, rateGbp, invoiceRef: 'Unbilled',
             safetyChecks, giverPhotos: 0, takerPhotos: 0, photos: [], calls: [], decisions: [],
-            timeline: [{ actor: `${giver} (${creatorType})`, time: 'Just now', event: `Job created for postcode ${postcode} (${borough})` }]
+            timeline: [{ actor: `${giver} (${creatorType})`, time: 'Just now', event: `Job created for postcode ${postcode} (${duration}${over12Weeks ? ' · AWR >12w Equal Pay' : ''})` }]
           });
           state.creatingJob = false;
+          state.newJobOver12Weeks = false;
           state.selectedJobId = newId;
           showToast(`Published ${newId} (${creatorType} · ${postcode})`);
           renderAll();
