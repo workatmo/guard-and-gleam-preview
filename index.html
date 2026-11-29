@@ -417,6 +417,7 @@
         { id: 'WN-3', tag: 'Urgent Night Shift Today', title: 'Are You Free for Night Shift Today?', text: 'We need your help covering a night shift today (20:00–06:00). Please help by booking the shift now (subject to 11h daily rest compliance).', time: '1 hr ago', action: 'browse-shifts' }
       ],
       portalSafetyAck: false,
+      watchedBriefings: {},
       threatLevel: 'SEVERE',
       portalTakerSubView: 'home',
       portalOnShift: false,
@@ -1198,6 +1199,89 @@
       const info = checkStudent20hCap(taker, '');
       const cls = info.remaining <= 0 ? 'bui-chip-rose' : 'bui-chip-amber';
       return `<span class="bui-chip ${cls}" title="Calculated from durations of completed &amp; active shifts this week (${info.used}h / ${info.limit}h)">⏱️ Student: ${info.remaining}h left (${info.used}/${info.limit}h wk)</span>`;
+    }
+
+    const SECURITY_SECTORS = [
+      'Retail Security', 'Corporate Security', 'Construction Site Security', 'Event Security',
+      'Stadium Security', 'Hotel Security', 'CCTV Monitoring', 'Warehouse Security',
+      'Hospital Security', 'Mobile Patrol', 'Transport Security', 'Close Protection',
+      'Cash-in-Transit Security', 'Commercial / Domestic Cleaning'
+    ];
+    const SHIFT_PATTERNS = [
+      { label: 'Day Shift (07:00–15:00 · 8h)', hours: '07:00–15:00' },
+      { label: 'Afternoon Shift (13:00–21:00 · 8h)', hours: '13:00–21:00' },
+      { label: 'Evening Shift (17:00–23:00 · 6h)', hours: '17:00–23:00' },
+      { label: 'Night Shift (20:00–06:00 · 10h)', hours: '20:00–06:00' },
+      { label: '9-Hour Shift (08:00–17:00)', hours: '08:00–17:00' },
+      { label: '10-Hour Shift (08:00–18:00)', hours: '08:00–18:00' },
+      { label: '12-Hour Shift (07:00–19:00)', hours: '07:00–19:00' }
+    ];
+    function getSectorDuties(sector) {
+      const s = String(sector || '').toLowerCase();
+      if (s.includes('retail')) return ['High-visibility store entrance deterrence & shrinkage prevention', 'Polite EAS tag activation checks & ASCONE shoplifting protocol', 'Incident log, body-worn camera notice & Manager liaison'];
+      if (s.includes('corporate')) return ['Front-of-house concierge reception & contractor pass issuance', 'Access control barrier checks, key holding & VIP escort', 'After-hours floor lockup & clear desk/security sweep'];
+      if (s.includes('construction')) return ['CSCS card verification, site induction log & vehicle gate checks', 'Mandatory PPE enforcement (hard hat, hi-vis, boots)', 'Out-of-hours perimeter NFC patrol against plant/copper theft'];
+      if (s.includes('event') || s.includes('stadium')) return ['Queue management, ticket & bag search per venue SOP', 'Emergency egress route clearance & crowd density monitoring', 'Zero-tolerance conflict de-escalation & radio call-signs'];
+      if (s.includes('hotel')) return ['Lobby guest reassurance, key-card lift floor checks & noise logs', 'Night audit support & discrete ejection of unauthorised persons', 'Emergency fire panel response & guest evacuation muster point'];
+      if (s.includes('cctv')) return ['Continuous multi-screen monitoring, PTZ camera sweep & audit log', 'DPA / UK GDPR footage privacy & IncidentClip bookmarking', 'Immediate radio/phone dispatch to ground guards & Police CAD ref'];
+      if (s.includes('warehouse')) return ['LGV/HGV seal verification, weighbridge & manifest gatehouse log', 'Random staff search compliance & fire-exit seal checks', 'Yard perimeter NFC/QR patrol & trailer park inspection'];
+      if (s.includes('hospital')) return ['A&E / Ward de-escalation, clinical team support & duress response', 'Safeguarding vulnerable patients & visitor curfew enforcement', 'Helipad / ambulance bay clearance & strict confidentiality'];
+      if (s.includes('mobile')) return ['Multi-site timed keyholding & alarm activation response', 'Lock/unlock premises procedures & internal/external NFC scan proof', 'Lone-worker check-in calls & timestamped defect reporting'];
+      if (s.includes('transport')) return ['Station concourse / depot patrol & fare/barrier support', 'Suspicious package (HOT protocol) assessment & British Transport Police liaison', 'Passenger assistance, platform edge safety & night siding checks'];
+      if (s.includes('close')) return ['Executive Principal threat mitigation, route planning & venue advance', 'Low-profile close escort, embus/debus drills & dynamic risk log', 'Strict NDA discretion, medical kit readiness & SIA CP badge display'];
+      if (s.includes('cash')) return ['High-security ATM / cash box pavement risk assessment & airlock drill', 'Strict vehicle tracking, timing discipline & radio silence zones', 'Immediate duress activation procedure & non-confrontation protocol'];
+      if (s.includes('clean')) return ['Pre-shift COSHH chemical dilution & safety data sheet check', 'Wet floor warning cones & colour-coded microfibre zone hygiene', 'PPE compliance (gloves, mask, goggles) & waste bag disposal'];
+      return ['Display valid SIA licence / ID clearly & complete book-on selfie', 'Follow site post orders, check calls, NFC/QR patrols & E-DOLB logs', 'Confirm known risks, breaks (>6h = 20m min) & SOS escalation path'];
+    }
+    function openAiBriefingModal(jobId, title, sector, shiftPattern, shiftTime) {
+      const resolvedSector = sector || (String(title).toLowerCase().includes('clean') ? 'Commercial / Domestic Cleaning' : 'Corporate Security');
+      const duties = getSectorDuties(resolvedSector);
+      const watched = Boolean(state.watchedBriefings[jobId]);
+      openModal(`AI Pre-Shift Role Briefing — ${resolvedSector}`, `
+        <div class="space-y-3 text-xs">
+          <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px]">AI VIDEO BRIEFING · ${resolvedSector.toUpperCase()}</span>
+              <span class="font-mono text-[11px] text-slate-400">01:45 HD</span>
+            </div>
+            <div class="flex items-center gap-3 py-2">
+              <div class="w-12 h-12 rounded-full bg-indigo-500/30 border border-indigo-400/50 flex items-center justify-center text-xl">🤖</div>
+              <div>
+                <div class="font-semibold text-sm text-white">${title}</div>
+                <div class="text-slate-300">${shiftPattern || 'Standard Shift'} · ${shiftTime || 'As scheduled'}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="ai-vid-play-btn" class="px-3 py-1 rounded-lg bg-white text-slate-900 font-semibold">▶ Play Briefing</button>
+              <div class="flex-1 h-2 rounded-full bg-slate-700 overflow-hidden"><div id="ai-vid-bar" class="h-full ${watched ? 'w-full' : 'w-1/4'} bg-emerald-400 transition-all"></div></div>
+              <span id="ai-vid-time" class="font-mono text-[11px]">${watched ? '01:45' : '00:25'} / 01:45</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="font-semibold">Key Role &amp; Responsibilities Covered in Video (Zero "Blank Face" Arrival):</div>
+            <ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">
+              ${duties.map(d => `<li>${d}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal();" class="px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">Close</button>
+            <button type="button" id="ai-vid-confirm-btn" class="boardui-btn-primary px-4 py-2 rounded-lg font-semibold">${watched ? '✓ Watched &amp; Confirmed' : '✓ Mark Briefing Video Watched'}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('ai-vid-play-btn').onclick = () => {
+        const bar = document.getElementById('ai-vid-bar');
+        const tm = document.getElementById('ai-vid-time');
+        if (bar) bar.style.width = '100%';
+        if (tm) tm.textContent = '01:45 / 01:45';
+        showToast('Playing AI Role & Responsibilities briefing audio/video...');
+      };
+      document.getElementById('ai-vid-confirm-btn').onclick = () => {
+        state.watchedBriefings[jobId] = true;
+        closeModal();
+        showToast(`Briefing Video marked watched for ${jobId} — Worker ready for shift!`);
+        renderAll();
+      };
     }
 
     function downloadExcelCsv(filename, headers, rows) {
@@ -3243,6 +3327,13 @@
                       </div>
                     ` : `<div class="mt-0.5 text-[var(--muted-foreground)]">Short-term assignment (&le; 12 weeks). AWR pay rates, bonuses, vouchers &amp; holiday parity become required if extended past 12 weeks.</div>`}
                   </div>
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[var(--muted-foreground)]">Sector, Shift Pattern &amp; Pre-Shift AI Briefing Video</div>
+                      <div class="mt-0.5 font-medium">${job.sector || 'UK Security / Site Service'} · ${job.shiftPattern || 'Standard Shift'}</div>
+                    </div>
+                    <button type="button" data-brief-job="${job.id}" data-brief-title="${job.title}" data-brief-sector="${job.sector || ''}" data-brief-pattern="${job.shiftPattern || ''}" data-brief-shift="${job.shift}" class="watch-briefing-btn boardui-btn-primary px-3 py-1.5 rounded-lg font-medium">${state.watchedBriefings[job.id] ? '✓ Briefing Watched' : '🎬 Watch AI Role Briefing Video'}</button>
+                  </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
                     <div class="text-[var(--muted-foreground)]">Contact Instructions</div>
                     <div class="mt-0.5">${job.contactInstructions}</div>
@@ -3406,6 +3497,18 @@
                   <div>
                     <label class="block text-[var(--muted-foreground)] mb-1">Job Title *</label>
                     <input id="new-job-title" required type="text" placeholder="${isInd ? 'e.g., Home Deep Clean / Private Party Security' : 'e.g., Night Gate Security — Trafford Park'}" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]" />
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Security / Service Sector * <span class="text-[var(--muted-foreground)]">(Auto-Sets AI Role Video)</span></label>
+                    <select id="new-job-sector" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                      ${SECURITY_SECTORS.map(s => `<option value="${s}">${s}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Shift Type / Pattern * <span class="text-[var(--muted-foreground)]">(Day, Night, 9h/10h/12h)</span></label>
+                    <select id="new-job-pattern" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                      ${SHIFT_PATTERNS.map(p => `<option value="${p.label}" data-hours="${p.hours}">${p.label}</option>`).join('')}
+                    </select>
                   </div>
                   <div>
                     <label class="block text-[var(--muted-foreground)] mb-1">${isInd ? 'Your Full Name (Individual Hirer) *' : 'Company / Business Name *'}</label>
@@ -4019,6 +4122,7 @@
                     <div class="text-[var(--muted-foreground)] mt-0.5">${activeAssignedJob?.city || taker.city} · <span class="font-mono">${activeAssignedJob?.postcode || taker.postcode}</span> · ${activeAssignedJob?.shift || '15:00–23:00'} (${aBrk.hoursLabel}) ${aBrk.badgeHtml}</div>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-brief-job="${activeAssignedJob?.id || 'JOB-8821'}" data-brief-title="${activeAssignedJob?.title || 'Assigned Shift'}" data-brief-sector="${activeAssignedJob?.sector || ''}" data-brief-pattern="${activeAssignedJob?.shiftPattern || ''}" data-brief-shift="${activeAssignedJob?.shift || '15:00–23:00'}" class="watch-briefing-btn px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">${state.watchedBriefings[activeAssignedJob?.id || 'JOB-8821'] ? '✓ Briefing Watched' : '🎬 AI Role Video'}</button>
                     <button type="button" id="taker-navigate-site-btn" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-medium">🧭 Navigate</button>
                     ${state.portalOnShift ? `<button type="button" id="taker-selfie-needed-btn" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">📸 Selfie Check</button>` : ''}
                     ${!state.portalOnShift
@@ -4069,7 +4173,8 @@
                           <td class="py-2.5 pr-4">${j.borough} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></td>
                           <td class="py-2.5 pr-4"><div>${j.date} · ${j.shift} (${oBrk.hoursLabel})</div><div class="mt-0.5 flex flex-wrap gap-1">${oBrk.badgeHtml} ${rest.blocked ? `<span class="bui-chip bui-chip-rose">Rest &lt;11h (${rest.nextEligibleTime})</span>` : ''} ${stu.blocked ? `<span class="bui-chip bui-chip-rose">Student ${stu.used}/20h Cap</span>` : ''}</div></td>
                           <td class="py-2.5 pr-4 font-semibold tabular-nums">${gbp(j.rateGbp)}</td>
-                          <td class="py-2.5 text-right">
+                          <td class="py-2.5 text-right space-x-1">
+                            <button type="button" data-brief-job="${j.id}" data-brief-title="${j.title}" data-brief-sector="${j.sector || ''}" data-brief-pattern="${j.shiftPattern || ''}" data-brief-shift="${j.shift}" class="watch-briefing-btn px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[11px]" title="Watch AI Role &amp; Responsibilities Video">🎬 Briefing</button>
                             ${j.status === 'Open'
                               ? (stu.blocked ? `<button type="button" disabled class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] opacity-60 cursor-not-allowed">20h Cap</button>`
                                 : rest.blocked ? `<button type="button" disabled class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] opacity-60 cursor-not-allowed">Rest &lt;11h</button>`
@@ -5150,12 +5255,29 @@
           renderAll();
         };
       }
+      const jobPatSel = document.getElementById('new-job-pattern');
+      if (jobPatSel) {
+        jobPatSel.onchange = e => {
+          const opt = e.target.selectedOptions[0];
+          const hrs = opt && opt.dataset.hours;
+          const shiftInp = document.getElementById('new-job-shift');
+          if (hrs && shiftInp) shiftInp.value = hrs;
+        };
+      }
+      document.querySelectorAll('.watch-briefing-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openAiBriefingModal(btn.dataset.briefJob, btn.dataset.briefTitle, btn.dataset.briefSector, btn.dataset.briefPattern, btn.dataset.briefShift);
+        };
+      });
       const createJobForm = document.getElementById('create-job-form');
       if (createJobForm) {
         createJobForm.onsubmit = (e) => {
           e.preventDefault();
           const creatorType = state.newJobCreatorType === 'Individual' ? 'Individual' : 'Company';
           const title = document.getElementById('new-job-title').value.trim();
+          const sector = document.getElementById('new-job-sector')?.value || 'Retail Security';
+          const shiftPattern = document.getElementById('new-job-pattern')?.value || 'Day Shift (07:00–15:00 · 8h)';
           const giver = document.getElementById('new-job-giver').value.trim();
           const giverContact = document.getElementById('new-job-contact').value.trim();
           const date = document.getElementById('new-job-date').value;
@@ -5181,7 +5303,7 @@
           const safetyChecks = [...document.querySelectorAll('.new-job-safety-chk:checked')].map(el => el.value);
           const newId = `JOB-${8823 + state.jobs.length - 6}`;
           state.jobs.unshift({
-            id: newId, title, giver, giverContact, creatorType, taker: 'Unassigned', takerDocs: 'N/A', controller,
+            id: newId, title, sector, shiftPattern, giver, giverContact, creatorType, taker: 'Unassigned', takerDocs: 'N/A', controller,
             site: `${siteRaw}, ${city} ${postcode}`, city, borough, postcode, date, duration, over12Weeks, shift, peopleRequired, bookingMethod,
             bookingStatus: 'Open (0 Applicants)', status: 'Open', arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending',
             arrivalMethod: 'In-app Arrival + Photo', description, requirements: qualificationsNeeded,
