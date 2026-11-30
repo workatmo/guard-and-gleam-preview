@@ -3329,8 +3329,12 @@
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div class="text-[var(--muted-foreground)]">Sector, Shift Pattern &amp; Pre-Shift AI Briefing Video</div>
-                      <div class="mt-0.5 font-medium">${job.sector || 'UK Security / Site Service'} · ${job.shiftPattern || 'Standard Shift'}</div>
+                      <div class="text-[var(--muted-foreground)]">Sector, Shift Pattern, Vehicle &amp; Security Cover Options</div>
+                      <div class="mt-0.5 font-medium flex flex-wrap items-center gap-1.5">
+                        <span>${job.sector || 'UK Security / Site Service'} · ${job.shiftPattern || 'Standard Shift'}</span>
+                        ${job.carRequired ? '<span class="bui-chip bui-chip-amber">🚗 Car Required</span>' : '<span class="bui-chip bui-chip-neutral">No Car Req</span>'}
+                        ${job.securityCoverType ? `<span class="bui-chip bui-chip-blue">🛡️ ${job.securityCoverType}</span>` : ''}
+                      </div>
                     </div>
                     <button type="button" data-brief-job="${job.id}" data-brief-title="${job.title}" data-brief-sector="${job.sector || ''}" data-brief-pattern="${job.shiftPattern || ''}" data-brief-shift="${job.shift}" class="watch-briefing-btn boardui-btn-primary px-3 py-1.5 rounded-lg font-medium">${state.watchedBriefings[job.id] ? '✓ Briefing Watched' : '🎬 Watch AI Role Briefing Video'}</button>
                   </div>
@@ -3508,6 +3512,24 @@
                     <label class="block text-[var(--muted-foreground)] mb-1">Shift Type / Pattern * <span class="text-[var(--muted-foreground)]">(Day, Night, 9h/10h/12h)</span></label>
                     <select id="new-job-pattern" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
                       ${SHIFT_PATTERNS.map(p => `<option value="${p.label}" data-hours="${p.hours}">${p.label}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Car Required? (Security Work) *</label>
+                    <select id="new-job-car-required" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                      <option value="No">No — Static Site / Public Transport OK</option>
+                      <option value="Yes">Yes — Own Car &amp; Driving Licence Required</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[var(--muted-foreground)] mb-1">Security Cover Option *</label>
+                    <select id="new-job-security-cover" class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">
+                      <option value="Standard Scheduled Shift">Standard Scheduled Shift</option>
+                      <option value="Security Cover — Relief / Holiday">Security Cover — Relief / Holiday Cover</option>
+                      <option value="Security Cover — Emergency / Same-Day">Security Cover — Emergency / Same-Day Cover</option>
+                      <option value="Security Cover — Sickness / Short Notice">Security Cover — Sickness / Short Notice</option>
+                      <option value="Security Cover — Mobile Patrol / Multi-Site">Security Cover — Mobile Patrol / Multi-Site</option>
+                      <option value="Security Cover — Event / Ad-Hoc">Security Cover — Event / Ad-Hoc Cover</option>
                     </select>
                   </div>
                   <div>
@@ -4169,7 +4191,7 @@
                         const stu = j.status === 'Open' ? checkStudent20hCap(taker, j.shift) : { blocked: false };
                         return `
                         <tr class="border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60">
-                          <td class="py-2.5 pr-4"><div class="font-medium">${j.title}</div><span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span></td>
+                          <td class="py-2.5 pr-4"><div class="font-medium">${j.title}</div><div class="mt-0.5 flex flex-wrap gap-1"><span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span>${j.carRequired ? '<span class="bui-chip bui-chip-amber">🚗 Car Req</span>' : ''}${j.securityCoverType && j.securityCoverType !== 'Standard Scheduled Shift' ? `<span class="bui-chip bui-chip-blue">🛡️ ${j.securityCoverType}</span>` : ''}</div></td>
                           <td class="py-2.5 pr-4">${j.borough} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></td>
                           <td class="py-2.5 pr-4"><div>${j.date} · ${j.shift} (${oBrk.hoursLabel})</div><div class="mt-0.5 flex flex-wrap gap-1">${oBrk.badgeHtml} ${rest.blocked ? `<span class="bui-chip bui-chip-rose">Rest &lt;11h (${rest.nextEligibleTime})</span>` : ''} ${stu.blocked ? `<span class="bui-chip bui-chip-rose">Student ${stu.used}/20h Cap</span>` : ''}</div></td>
                           <td class="py-2.5 pr-4 font-semibold tabular-nums">${gbp(j.rateGbp)}</td>
@@ -5278,6 +5300,8 @@
           const title = document.getElementById('new-job-title').value.trim();
           const sector = document.getElementById('new-job-sector')?.value || 'Retail Security';
           const shiftPattern = document.getElementById('new-job-pattern')?.value || 'Day Shift (07:00–15:00 · 8h)';
+          const carRequired = (document.getElementById('new-job-car-required')?.value === 'Yes');
+          const securityCoverType = document.getElementById('new-job-security-cover')?.value || 'Standard Scheduled Shift';
           const giver = document.getElementById('new-job-giver').value.trim();
           const giverContact = document.getElementById('new-job-contact').value.trim();
           const date = document.getElementById('new-job-date').value;
@@ -5303,7 +5327,7 @@
           const safetyChecks = [...document.querySelectorAll('.new-job-safety-chk:checked')].map(el => el.value);
           const newId = `JOB-${8823 + state.jobs.length - 6}`;
           state.jobs.unshift({
-            id: newId, title, sector, shiftPattern, giver, giverContact, creatorType, taker: 'Unassigned', takerDocs: 'N/A', controller,
+            id: newId, title, sector, shiftPattern, carRequired, securityCoverType, giver, giverContact, creatorType, taker: 'Unassigned', takerDocs: 'N/A', controller,
             site: `${siteRaw}, ${city} ${postcode}`, city, borough, postcode, date, duration, over12Weeks, shift, peopleRequired, bookingMethod,
             bookingStatus: 'Open (0 Applicants)', status: 'Open', arrival: 'Waiting Taker Assignment', arrivalTime: 'Pending',
             arrivalMethod: 'In-app Arrival + Photo', description, requirements: qualificationsNeeded,
