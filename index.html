@@ -794,7 +794,7 @@
       ],
       jobs: [
         {
-          id: 'JOB-8823', title: 'Retail Lobby Security — Bullring Gate', giver: 'Metro Retail Group', giverContact: 'Claire Evans', creatorType: 'Company',
+          id: 'JOB-8823', title: 'Retail Lobby Security — Bullring Gate', sector: 'Retail Security', shiftPattern: 'Day Shift (07:00–15:00 · 8h)', carRequired: false, securityCoverType: 'Security Cover — Relief / Holiday', giver: 'Metro Retail Group', giverContact: 'Claire Evans', creatorType: 'Company',
           taker: 'Unassigned', takerDocs: 'N/A', controller: 'Sophie Turner',
           site: '22 Exhibition Way, Bullring Quarter, Birmingham B4 6AA', city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B4 6AA', date: '2026-11-27', shift: '11:00–17:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Open (0 Applicants)', status: 'Open',
@@ -807,7 +807,7 @@
           timeline: [{ actor: 'Metro Retail Group', time: '2026-11-26 20:10', event: 'Day shift published for Birmingham City Council (B4 6AA)' }]
         },
         {
-          id: 'JOB-8822', title: 'Private Residence Event Security — Kensington', giver: 'Oliver Bennett (Individual)', giverContact: 'Oliver Bennett', creatorType: 'Individual',
+          id: 'JOB-8822', title: 'Private Residence Event Security — Kensington', sector: 'Event Security', shiftPattern: 'Evening Shift (17:00–23:30)', carRequired: false, securityCoverType: 'Security Cover — Event / Ad-Hoc', giver: 'Oliver Bennett (Individual)', giverContact: 'Oliver Bennett', creatorType: 'Individual',
           taker: 'Unassigned', takerDocs: 'N/A', controller: 'Liam Walsh',
           site: '14 Queen\'s Gate Gardens, Kensington, London SW7 2AZ', city: 'London', borough: 'Kensington & Chelsea', postcode: 'SW7 2AZ', date: '2026-11-27', shift: '17:00–23:30',
           peopleRequired: 1, bookingMethod: 'Apply & Approve', bookingStatus: 'Open (1 Applicant)', status: 'Open',
@@ -827,7 +827,7 @@
           ]
         },
         {
-          id: 'JOB-8821', title: 'Night Gate Security — Trafford Park', giver: 'Apex Security Ltd', giverContact: 'Hannah Clarke', creatorType: 'Company',
+          id: 'JOB-8821', title: 'Night Gate Security — Trafford Park', sector: 'Warehouse Security', shiftPattern: 'Night Shift (20:00–06:00 · 10h)', carRequired: true, securityCoverType: 'Security Cover — Mobile Patrol / Multi-Site', giver: 'Apex Security Ltd', giverContact: 'Hannah Clarke', creatorType: 'Company',
           taker: 'Daniel Okafor', takerDocs: 'Verified', controller: 'Sophie Turner',
           site: 'Trafford Park Distribution Hub, Unit 4, Manchester M17 1AB', city: 'Manchester', borough: 'Trafford Council', postcode: 'M17 1AB', date: '2026-11-26', shift: '20:00–06:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Confirmed', status: 'Active',
@@ -889,7 +889,7 @@
           ]
         },
         {
-          id: 'JOB-8819', title: 'Retail Atrium Guarding', giver: 'Harbour Mall Estates', giverContact: 'Sarah Jenkins', creatorType: 'Company',
+          id: 'JOB-8819', title: 'Retail Atrium Guarding', sector: 'Retail Security', shiftPattern: 'Night Shift (19:00–03:00)', carRequired: true, securityCoverType: 'Security Cover — Emergency / Same-Day', giver: 'Harbour Mall Estates', giverContact: 'Sarah Jenkins', creatorType: 'Company',
           taker: 'Marcus Bennett', takerDocs: 'Pending Controller Check', controller: 'Sophie Turner',
           site: 'Harbour Mall, South Atrium, Liverpool L1 8JQ', city: 'Liverpool', borough: 'Liverpool City Council', postcode: 'L1 8JQ', date: '2026-11-26', shift: '19:00–03:00',
           peopleRequired: 1, bookingMethod: 'Apply & Approve', bookingStatus: 'Assigned', status: 'Assigned',
@@ -3748,7 +3748,7 @@
                     <td class="py-3 pr-4">
                       <div class="font-medium text-[var(--link)]">${j.title}</div>
                       <div class="text-[var(--muted-foreground)]">${j.site.split(',')[0]} · ${j.date} ${j.shift} (${brk.hoursLabel})</div>
-                      <div class="mt-1">${brk.badgeHtml}</div>
+                      <div class="mt-1 flex flex-wrap gap-1">${brk.badgeHtml}${j.carRequired ? '<span class="bui-chip bui-chip-amber">🚗 Car Req</span>' : ''}${j.securityCoverType && j.securityCoverType !== 'Standard Scheduled Shift' ? `<span class="bui-chip bui-chip-blue">🛡️ ${j.securityCoverType}</span>` : ''}</div>
                     </td>
                     <td class="py-3 pr-4"><div>${j.city || '—'} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></div><div class="text-[var(--muted-foreground)]">${j.borough || '—'}</div></td>
                     <td class="py-3 pr-4"><div>${j.giver}</div><span class="bui-chip mt-0.5 ${cType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${cType}</span></td>
