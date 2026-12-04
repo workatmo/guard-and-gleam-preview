@@ -834,7 +834,7 @@
         },
         {
           id: 'JOB-8821', title: 'Night Gate Security — Trafford Park', sector: 'Warehouse Security', shiftPattern: 'Night Shift (20:00–06:00 · 10h)', carRequired: true, securityCoverType: 'Security Cover — Mobile Patrol / Multi-Site', giver: 'Apex Security Ltd', giverContact: 'Hannah Clarke', creatorType: 'Company',
-          taker: 'Daniel Okafor', takerDocs: 'Verified', controller: 'Sophie Turner',
+          taker: 'Daniel Okafor', takerDocs: 'Verified', workerDetailsSharedAt: '2026-11-25 15:04', controller: 'Sophie Turner',
           site: 'Trafford Park Distribution Hub, Unit 4, Manchester M17 1AB', city: 'Manchester', borough: 'Trafford Council', postcode: 'M17 1AB', date: '2026-11-26', shift: '20:00–06:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Confirmed', status: 'Active',
           arrival: 'On Site (Confirmed)', arrivalTime: '2026-11-26 19:54', arrivalMethod: 'In-app Arrival + Photo',
@@ -866,8 +866,8 @@
           ]
         },
         {
-          id: 'JOB-8820', title: 'Office Deep Clean — Floor 4–6', giver: 'CleanBright Facilities', giverContact: 'David Patel', creatorType: 'Company',
-          taker: 'Priya Nair', takerDocs: 'Verified', controller: 'Liam Walsh',
+          id: 'JOB-8820', title: 'Office Deep Clean — Floor 4–6', sector: 'Commercial / Domestic Cleaning', giver: 'CleanBright Facilities', giverContact: 'David Patel', creatorType: 'Company',
+          taker: 'Priya Nair', takerDocs: 'Verified', workerDetailsSharedAt: '2026-11-24 12:30', controller: 'Liam Walsh',
           site: 'Bishopsgate Tower, Floors 4–6, London EC2A 4NE', city: 'London', borough: 'City of London', postcode: 'EC2A 4NE', date: '2026-11-26', shift: '18:00–22:00',
           peopleRequired: 1, bookingMethod: 'Instant Accept', bookingStatus: 'Confirmed', status: 'Active',
           arrival: 'On Site (Confirmed)', arrivalTime: '2026-11-26 17:55', arrivalMethod: 'In-app Arrival + Photo',
@@ -896,7 +896,7 @@
         },
         {
           id: 'JOB-8819', title: 'Retail Atrium Guarding', sector: 'Retail Security', shiftPattern: 'Night Shift (19:00–03:00)', carRequired: true, securityCoverType: 'Security Cover — Emergency / Same-Day', giver: 'Harbour Mall Estates', giverContact: 'Sarah Jenkins', creatorType: 'Company',
-          taker: 'Marcus Bennett', takerDocs: 'Pending Controller Check', controller: 'Sophie Turner',
+          taker: 'Marcus Bennett', takerDocs: 'Pending Controller Check', workerDetailsSharedAt: '2026-11-26 17:15', controller: 'Sophie Turner',
           site: 'Harbour Mall, South Atrium, Liverpool L1 8JQ', city: 'Liverpool', borough: 'Liverpool City Council', postcode: 'L1 8JQ', date: '2026-11-26', shift: '19:00–03:00',
           peopleRequired: 1, bookingMethod: 'Apply & Approve', bookingStatus: 'Assigned', status: 'Assigned',
           arrival: 'En Route (ETA 15 mins)', arrivalTime: 'Pending', arrivalMethod: 'In-app Arrival + Photo',
@@ -1452,6 +1452,104 @@
           renderAll();
         };
       }
+    }
+
+    function isSecurityJob(job, taker) {
+      const txt = `${job?.title || ''} ${job?.sector || ''} ${taker?.trade || ''}`.toLowerCase();
+      if (txt.includes('clean') || txt.includes('hygiene') || txt.includes('coshh')) return false;
+      return txt.includes('security') || txt.includes('guard') || txt.includes('sia') || txt.includes('patrol') || txt.includes('cctv') || txt.includes('protection');
+    }
+
+    function openSharedWorkerDetailsModal(job, taker) {
+      if (!job || !taker) return;
+      const isSec = isSecurityJob(job, taker);
+      const roleLabel = isSec ? 'Security Guard Details' : 'Cleaner Details';
+      const watchedBriefing = Boolean(state.watchedBriefings[job.id]);
+      openModal(`Shared Worker Details (${roleLabel}) — ${job.id}`, `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bui-tint-primary flex items-center justify-center font-bold text-sm">
+                ${taker.name.split(' ').map(w => w[0]).slice(0, 2).join('')}
+              </span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <strong class="text-sm">${taker.name}</strong>
+                  <span class="font-mono text-[var(--muted-foreground)]">${taker.id}</span>
+                  <span class="bui-chip ${isSec ? 'bui-chip-blue' : 'bui-chip-lime'}">${isSec ? '🛡️ Security Guard' : '🧹 Cleaner'}</span>
+                </div>
+                <div class="text-[var(--muted-foreground)]">${taker.trade} · Assigned to <strong>${job.giver}</strong></div>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="bui-chip bui-chip-lime">Shared on Booking ✓</span>
+              <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5 font-mono">${job.workerDetailsSharedAt || 'Upon Acceptance'}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Contact Phone (Operational Dispatch)</div>
+              <div class="font-medium mt-0.5 font-mono">${taker.phone}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)]">Right-to-Work &amp; KYC Check</div>
+              <div class="mt-0.5">${statusBadge(taker.docsStatus)} <span class="text-[11px] text-[var(--muted-foreground)]">(${taker.rtwExpiry || 'Valid'})</span></div>
+            </div>
+
+            ${isSec ? `
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                <div class="text-[var(--muted-foreground)]">16-Digit SIA Licence Number</div>
+                <div class="font-semibold mt-0.5 font-mono">${taker.licenceRef || 'Pending Verification'}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                <div class="text-[var(--muted-foreground)]">SIA Licence Expiry &amp; Sector Fit</div>
+                <div class="font-medium mt-0.5">${taker.licenceExpiry || 'Check Control Room'} · ${job.sector || taker.trade}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">DBS / Security Vetting Status</div>
+                <div class="font-medium mt-0.5">${taker.dbsStatus || 'Basic DBS Verified'}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Vehicle / Car Required Match</div>
+                <div class="font-medium mt-0.5">${job.carRequired ? '🚗 Car &amp; Driving Licence Confirmed' : 'Public Transport / Static Site OK'}</div>
+              </div>
+            ` : `
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                <div class="text-[var(--muted-foreground)]">COSHH Chemical Safety Certificate</div>
+                <div class="font-semibold mt-0.5 font-mono">${taker.licenceRef || 'COSHH Certified'} <span class="font-sans font-normal text-[var(--muted-foreground)]">(Exp ${taker.licenceExpiry || 'Valid'})</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                <div class="text-[var(--muted-foreground)]">PPE &amp; Site Hygiene Readiness</div>
+                <div class="font-medium mt-0.5">Gloves, Masks, Goggles &amp; Wet-Floor Protocol ✓</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">DBS &amp; Premises Clearance</div>
+                <div class="font-medium mt-0.5">${taker.dbsStatus || 'DBS Checked'}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">H&amp;S &amp; Manual Handling</div>
+                <div class="font-medium mt-0.5">Pre-Shift Cleaning Risk &amp; COSHH Completed ✓</div>
+              </div>
+            `}
+
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[var(--muted-foreground)]">Shift Readiness · Verification QR · AI Role Briefing</div>
+                <div class="font-medium mt-0.5">QR Code: <span class="font-mono">GG-QR-${taker.id}</span> · AI Briefing Video: <strong>${watchedBriefing ? '✓ Watched' : 'Required Before Arrival'}</strong></div>
+              </div>
+              <span class="bui-chip bui-chip-neutral">${taker.completed || 0} Past Shifts Completed</span>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+            🔒 <strong>UK GDPR Data Minimisation:</strong> Only role-specific operational &amp; compliance credentials (${isSec ? 'SIA badge, DBS, H&S, vehicle readiness' : 'COSHH certificate, PPE/hygiene, DBS, H&S'}) are shared with the Job Giver upon booking. Home address, DOB, NI number, and raw passport scans stay restricted to the Control Room.
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal();" class="boardui-btn-primary px-4 py-2 rounded-lg font-medium">Close</button>
+          </div>
+        </div>
+      `);
     }
 
     function syncLiveWorkerSession(taker, opts = {}) {
@@ -3518,7 +3616,8 @@
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
                     <div class="text-[var(--muted-foreground)]">Assigned Job Taker</div>
                     ${job.taker !== 'Unassigned'
-                      ? `<button data-jump-taker="${job.taker}" class="jump-taker-link font-medium mt-0.5 text-[var(--link)] hover:underline text-left">${job.taker} (Docs: ${job.takerDocs}) →</button>`
+                      ? `<button data-jump-taker="${job.taker}" class="jump-taker-link font-medium mt-0.5 text-[var(--link)] hover:underline text-left">${job.taker} (Docs: ${job.takerDocs}) →</button>
+                         <div class="mt-1.5"><button type="button" data-shared-job="${job.id}" class="view-shared-worker-btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-medium hover:border-[var(--primary)]">👤 View Shared ${(() => { const tk = state.jobTakers.find(t => t.name === job.taker); return isSecurityJob(job, tk) ? 'Security Guard' : 'Cleaner'; })()} Card</button></div>`
                       : `<div class="font-medium mt-0.5 text-[var(--muted-foreground)]">Unassigned</div>`}
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
@@ -4386,12 +4485,20 @@
                   <tbody>
                     ${giverJobs.length ? giverJobs.map(j => {
                       const jBrk = getShiftBreakInfo(j.shift);
+                      const assignedTaker = j.taker !== 'Unassigned' ? state.jobTakers.find(t => t.name === j.taker) : null;
+                      const isSecRole = isSecurityJob(j, assignedTaker);
                       return `
                       <tr class="border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60">
                         <td class="py-3 pr-4 font-mono">${j.id}</td>
                         <td class="py-3 pr-4"><div class="font-medium">${j.title}</div><div class="text-[var(--muted-foreground)]">${j.date} · ${j.shift} (${jBrk.hoursLabel})</div><div class="mt-1">${jBrk.badgeHtml}</div></td>
                         <td class="py-3 pr-4">${j.borough || '—'} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></td>
-                        <td class="py-3 pr-4">${j.taker}</td>
+                        <td class="py-3 pr-4">
+                          ${assignedTaker ? `
+                            <div class="font-medium">${assignedTaker.name} <span class="bui-chip ${isSecRole ? 'bui-chip-blue' : 'bui-chip-lime'}">${isSecRole ? '🛡️ Security' : '🧹 Cleaner'}</span></div>
+                            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 font-mono">${isSecRole ? `SIA: ${assignedTaker.licenceRef}` : `COSHH: ${assignedTaker.licenceRef}`} · ${assignedTaker.dbsStatus}</div>
+                            <button type="button" data-shared-job="${j.id}" class="view-shared-worker-btn mt-1 px-2.5 py-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[11px] font-medium hover:border-[var(--primary)]">👤 View ${isSecRole ? 'Security' : 'Cleaner'} Details</button>
+                          ` : `<span class="text-[var(--muted-foreground)]">${j.taker}</span>`}
+                        </td>
                         <td class="py-3 pr-4 tabular-nums font-semibold">${gbp(j.rateGbp)}</td>
                         <td class="py-3 text-right">${statusBadge(j.status)}</td>
                       </tr>
@@ -5962,18 +6069,36 @@
               showToast(`Blocked: needs 11h rest (only ${rest.restHours}h; eligible ${rest.nextEligibleTime})`);
               return;
             }
+            const shareTs = new Date().toISOString().slice(0, 16).replace('T', ' ');
+            const isSecRole = isSecurityJob(j, taker);
+            const roleDetailsType = isSecRole ? 'Security Guard' : 'Cleaner';
             j.taker = taker.name;
             j.takerDocs = taker.docsStatus;
+            j.workerDetailsSharedAt = shareTs;
             j.status = 'Assigned';
-            j.bookingStatus = 'Confirmed (Accepted on Web Portal)';
+            j.bookingStatus = 'Confirmed (Worker Details Shared)';
+            if (!Array.isArray(j.timeline)) j.timeline = [];
+            j.timeline.push({ actor: taker.name, time: 'Just now', event: `Booked shift — ${roleDetailsType} details automatically shared with ${j.giver}.` });
+            state.controllerUpdatesFeed.unshift({
+              id: `UPD-${state.controllerUpdatesFeed.length + 1}`, controller: taker.controller, job: j.id,
+              type: 'Worker Details Shared', note: `${taker.name} booked ${j.id}; ${roleDetailsType} verification details shared with ${j.giver}.`, time: 'Just now'
+            });
             taker.activeShifts += 1;
             const acceptedHrs = getShiftBreakInfo(j.shift).hours || 0;
             if (!Array.isArray(taker.workHistory)) taker.workHistory = [];
             taker.workHistory.unshift({ id: j.id, title: j.title, site: `${j.city} ${j.postcode}`, date: j.date, hours: acceptedHrs, earningsGbp: j.rateGbp, status: 'Assigned' });
             taker.weeklyHoursWorked = getWeeklyStudentHoursUsed(taker);
-            showToast(`${taker.name} accepted ${j.id} (${acceptedHrs}h · Student left: ${taker.isStudent ? `${Math.max(0, 20 - taker.weeklyHoursWorked)}h` : 'Unlimited'})`);
+            showToast(`${taker.name} booked ${j.id} — ${roleDetailsType} details shared with ${j.giver}!`);
             renderAll();
           }
+        };
+      });
+      document.querySelectorAll('.view-shared-worker-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const job = state.jobs.find(x => x.id === btn.dataset.sharedJob);
+          const tk = job ? state.jobTakers.find(t => t.name === job.taker) : null;
+          if (job && tk) openSharedWorkerDetailsModal(job, tk);
         };
       });
       const safetyCheckBtn = document.getElementById('portal-safety-check-btn');
