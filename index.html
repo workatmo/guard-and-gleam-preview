@@ -1017,6 +1017,7 @@
         }
       ],
       liveCtrlFilter: 'live',
+      ctrlBoroughFilter: 'all',
       liveWorkerSessions: [
         {
           workerId: 'JT-501', workerName: 'Daniel Okafor', trade: 'SIA Door Supervisor', jobId: 'JOB-8821',
@@ -4153,15 +4154,115 @@
       `;
     }
 
+    function getSessionBorough(s) {
+      const job = state.jobs.find(j => j.id === s.jobId);
+      if (job && job.borough) return job.borough;
+      const taker = state.jobTakers.find(t => t.id === s.workerId || t.name === s.workerName);
+      return (taker && taker.borough) || 'UK National';
+    }
+
     function renderControllers() {
       const ctrl = state.controllers.find(c => c.id === state.selectedControllerId) || state.controllers[0];
-      const liveBooked = state.liveWorkerSessions.filter(s => s.bookedOnAt && !s.bookedOffAt);
-      const visibleSessions = state.liveCtrlFilter === 'all'
-        ? state.liveWorkerSessions
-        : liveBooked;
+      const todayDate = '2026-11-26';
+      const allCouncils = [...new Set([
+        ...state.jobTakers.map(t => t.borough),
+        ...state.jobs.map(j => j.borough),
+        ...state.liveWorkerSessions.map(getSessionBorough)
+      ].filter(Boolean))];
+      const selectedCouncil = state.ctrlBoroughFilter || 'all';
+      const matchCouncil = (b) => selectedCouncil === 'all' || b === selectedCouncil;
+
+      const scopedSessions = state.liveWorkerSessions.filter(s => matchCouncil(getSessionBorough(s)));
+      const liveBooked = scopedSessions.filter(s => s.bookedOnAt && !s.bookedOffAt);
+      const visibleSessions = state.liveCtrlFilter === 'all' ? scopedSessions : liveBooked;
+
+      const scopedTakers = state.jobTakers.filter(t => matchCouncil(t.borough));
+      const activelyAvailableTakers = scopedTakers.filter(t => t.availableNow);
+      const secActiveCount = liveBooked.filter(s => String(s.trade || '').toLowerCase().includes('security') || String(s.trade || '').toLowerCase().includes('sia') || String(s.trade || '').toLowerCase().includes('guard') || String(s.trade || '').toLowerCase().includes('patrol')).length;
+      const cleanActiveCount = Math.max(0, liveBooked.length - secActiveCount);
+
+      const todayJobs = state.jobs.filter(j => j.date === todayDate && matchCouncil(j.borough));
+      const workedTodayNames = new Set([
+        ...scopedSessions.filter(s => s.bookedOnAt).map(s => s.workerName),
+        ...todayJobs.filter(j => j.taker && j.taker !== 'Unassigned' && (j.status === 'Active' || j.status === 'Completed')).map(j => j.taker)
+      ]);
+      const finishedTodayCount = scopedSessions.filter(s => Boolean(s.bookedOffAt)).length + todayJobs.filter(j => j.status === 'Completed').length;
+      const enRouteCount = scopedSessions.filter(s => !s.bookedOnAt && !s.bookedOffAt).length;
+      const openNeedCover = state.jobs.filter(j => j.status === 'Open' && matchCouncil(j.borough)).length;
+      const todayHoursTotal = Math.round(todayJobs
+        .filter(j => j.status === 'Active' || j.status === 'Completed')
+        .reduce((sum, j) => sum + (getShiftBreakInfo(j.shift).hours || 0), 0) * 10) / 10;
+
+      const councilStats = allCouncils.map(c => {
+        const cAvail = state.jobTakers.filter(t => t.borough === c && t.availableNow).length;
+        const cActive = state.liveWorkerSessions.filter(s => getSessionBorough(s) === c && s.bookedOnAt && !s.bookedOffAt).length;
+        const cWorked = new Set([
+          ...state.liveWorkerSessions.filter(s => getSessionBorough(s) === c && s.bookedOnAt).map(s => s.workerName),
+          ...state.jobs.filter(j => j.borough === c && j.date === todayDate && j.taker && j.taker !== 'Unassigned' && (j.status === 'Active' || j.status === 'Completed')).map(j => j.taker)
+        ]).size;
+        return { name: c, avail: cAvail, active: cActive, worked: cWorked };
+      });
 
       return `
         <div class="space-y-4">
+          <!-- Controller Workforce KPIs: Active During Shift · Actively Available in Council · Worked Today + Minor Details -->
+          <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div>
+                <h2 class="text-sm font-semibold">Control Room Workforce Snapshot (${selectedCouncil === 'all' ? 'All UK Councils' : selectedCouncil})</h2>
+                <p class="text-[var(--muted-foreground)] mt-0.5">Live active workers on shift, actively available Job Takers per UK Borough / Council, and today's shift totals.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="ctrl-borough-select" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-medium">
+                  <option value="all" ${selectedCouncil === 'all' ? 'selected' : ''}>All Councils / Boroughs (${allCouncils.length})</option>
+                  ${allCouncils.map(b => `<option value="${b}" ${selectedCouncil === b ? 'selected' : ''}>${b}</option>`).join('')}
+                </select>
+                ${selectedCouncil !== 'all' ? `<button type="button" id="ctrl-borough-reset" class="px-2.5 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)]">Reset</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[#22c55e]/40">
+                <div class="flex items-center justify-between">
+                  <span class="text-[var(--muted-foreground)]">Active Workers During Shift</span>
+                  <span class="w-2 h-2 rounded-full bg-[#22c55e] animate-pulse"></span>
+                </div>
+                <div class="text-2xl font-semibold mt-1 tabular-nums text-[var(--success)]">${liveBooked.length}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${secActiveCount} Security · ${cleanActiveCount} Cleaner live now</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40">
+                <div class="text-[var(--muted-foreground)]">Actively Available in Council</div>
+                <div class="text-2xl font-semibold mt-1 tabular-nums">${activelyAvailableTakers.length} <span class="text-xs font-normal text-[var(--muted-foreground)]">/ ${scopedTakers.length} workers</span></div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Green Availability ON · ${openNeedCover} open shift(s) waiting</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Worked Today (Job Takers)</div>
+                <div class="text-2xl font-semibold mt-1 tabular-nums">${workedTodayNames.size}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${liveBooked.length} still on shift · ${finishedTodayCount} completed today</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <div class="text-[var(--muted-foreground)]">Today's Minor Details</div>
+                <div class="text-2xl font-semibold mt-1 tabular-nums">${todayHoursTotal}h <span class="text-xs font-normal text-[var(--muted-foreground)]">clocked today</span></div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${todayJobs.length} scheduled today · ${enRouteCount} en route / due</div>
+              </div>
+            </div>
+
+            <!-- Per-Council Live Availability Strip (Clickable Council Filter) -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--border)]">
+              <span class="text-[11px] font-medium text-[var(--muted-foreground)] mr-1">By Council:</span>
+              ${councilStats.map(cs => `
+                <button type="button" data-ctrl-council="${cs.name}" class="ctrl-council-chip px-2.5 py-1 rounded-lg border text-[11px] transition ${
+                  selectedCouncil === cs.name ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'
+                }">
+                  <strong>${cs.name}</strong> · <span class="${selectedCouncil === cs.name ? '' : 'text-[#22c55e]'} font-semibold">${cs.avail} avail</span> · ${cs.active} active · ${cs.worked} worked today
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
           <!-- Continuous Live Job Taker Status Monitor (Booked On -> Until Booked Off) -->
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -4175,7 +4276,7 @@
               <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 ${[
                   ['live', `Booked On Now (${liveBooked.length})`],
-                  ['all', `All Shift Sessions (${state.liveWorkerSessions.length})`]
+                  ['all', `All Shift Sessions (${scopedSessions.length})`]
                 ].map(([fKey, fLbl]) => `
                   <button type="button" data-live-ctrl-filter="${fKey}" class="live-ctrl-filter-btn px-3 py-1.5 rounded-[10px] border font-medium ${
                     state.liveCtrlFilter === fKey ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
@@ -5926,6 +6027,17 @@
       });
       document.querySelectorAll('.live-ctrl-filter-btn').forEach(btn => {
         btn.onclick = () => { state.liveCtrlFilter = btn.dataset.liveCtrlFilter; renderAll(); };
+      });
+      const ctrlBoroughSel = document.getElementById('ctrl-borough-select');
+      if (ctrlBoroughSel) ctrlBoroughSel.onchange = e => { state.ctrlBoroughFilter = e.target.value; renderAll(); };
+      const ctrlBoroughReset = document.getElementById('ctrl-borough-reset');
+      if (ctrlBoroughReset) ctrlBoroughReset.onclick = () => { state.ctrlBoroughFilter = 'all'; renderAll(); };
+      document.querySelectorAll('.ctrl-council-chip').forEach(btn => {
+        btn.onclick = () => {
+          const c = btn.dataset.ctrlCouncil;
+          state.ctrlBoroughFilter = (state.ctrlBoroughFilter === c) ? 'all' : c;
+          renderAll();
+        };
       });
       document.querySelectorAll('.ctrl-open-job-btn').forEach(btn => {
         btn.onclick = () => {
