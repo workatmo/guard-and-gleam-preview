@@ -406,7 +406,7 @@
 
     const state = {
       activeTab: 'overview',
-      portalRole: 'Job Giver',
+      portalRole: 'Client',
       portalGiverId: 'JG-201',
       portalTakerId: 'JT-501',
       portalJobSearch: '',
@@ -473,8 +473,8 @@
         { sender: 'Site Ops Group', time: '14:50', text: 'Side gate keypad reset confirmed; please log all contractors in Visitors.' }
       ],
       safetyIncidents: [
-        { id: 'SAFE-102', type: 'Site Hazard', reporter: 'Priya Nair (Job Taker)', job: 'JOB-8820', detail: 'Wet floor near Floor 5 kitchenette — caution cone & non-slip mats placed.', time: '18:35', status: 'Resolved' },
-        { id: 'SAFE-101', type: 'Lone-Worker Check-In', reporter: 'Daniel Okafor (Job Taker)', job: 'JOB-8821', detail: 'Night Gate lone-worker hourly safety check-in confirmed.', time: '20:30', status: 'Safe' }
+        { id: 'SAFE-102', type: 'Site Hazard', reporter: 'Priya Nair (Worker)', job: 'JOB-8820', detail: 'Wet floor near Floor 5 kitchenette — caution cone & non-slip mats placed.', time: '18:35', status: 'Resolved' },
+        { id: 'SAFE-101', type: 'Lone-Worker Check-In', reporter: 'Daniel Okafor (Worker)', job: 'JOB-8821', detail: 'Night Gate lone-worker hourly safety check-in confirmed.', time: '20:30', status: 'Safe' }
       ],
       sidebarCollapsed: false,
       mobileNavOpen: false,
@@ -493,7 +493,7 @@
       regPhoneFilter: '',
       selectedRegistrationId: null,
       creatingRegistration: false,
-      newRegRole: 'Job Giver',
+      newRegRole: 'Client',
       newRegGiverType: 'Company',
       giverFilter: 'all',
       giverTypeFilter: 'all',
@@ -524,7 +524,7 @@
       },
       registrations: [
         {
-          id: 'REG-1042', name: 'Apex Security Ltd', tradingName: 'Apex Site Security', entityType: 'Limited Company (Ltd)', role: 'Job Giver',
+          id: 'REG-1042', name: 'Apex Security Ltd', tradingName: 'Apex Site Security', entityType: 'Limited Company (Ltd)', role: 'Client',
           address: 'Unit 4, Trafford Park Road', city: 'Manchester', borough: 'Trafford Council', postcode: 'M17 1AB', date: '2026-11-26 14:15', status: 'Pending Approval',
           contactName: 'Hannah Clarke', contactRole: 'Operations Director', email: 'hannah@apexsecurity.co.uk', phone: '+44 161 496 0182',
           companyNo: '09482114', vatNo: 'GB 394 8211 04', insuranceExp: '2027-04-30', trade: 'Commercial & Site Security',
@@ -537,12 +537,12 @@
             { label: 'Management onboarding sign-off', done: false, meta: 'Awaiting decision' }
           ],
           notes: [
-            { actor: 'System', time: '2026-11-26 14:15', text: 'Job Giver UK KYB submitted from mobile app.' },
+            { actor: 'System', time: '2026-11-26 14:15', text: 'Client UK KYB submitted from mobile app.' },
             { actor: 'Sophie Turner (Controller)', time: '2026-11-26 15:02', text: 'Confirmed site contact details with Hannah Clarke by phone.' }
           ]
         },
         {
-          id: 'REG-1041', name: 'Daniel Okafor', role: 'Job Taker', dob: '1993-07-18', niNumber: 'QQ 12 34 56 C (Masked)',
+          id: 'REG-1041', name: 'Daniel Okafor', role: 'Worker', dob: '1993-07-18', niNumber: 'QQ 12 34 56 C (Masked)',
           address: '42 Broad Street, Flat 6', city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B4 6AA', date: '2026-11-26 11:40', status: 'Pending Approval',
           contactName: 'Daniel Okafor', emergencyName: 'Grace Okafor (Spouse)', emergencyPhone: '+44 7700 900118',
           email: 'daniel.okafor@example.co.uk', phone: '+44 7700 900412',
@@ -557,12 +557,12 @@
             { label: 'Account activation sign-off', done: false, meta: 'Pending Management approval' }
           ],
           notes: [
-            { actor: 'System', time: '2026-11-26 11:40', text: 'Job Taker UK KYC submitted with Passport, Proof of Address & SIA Badge.' },
+            { actor: 'System', time: '2026-11-26 11:40', text: 'Worker UK KYC submitted with Passport, Proof of Address & SIA Badge.' },
             { actor: 'Sophie Turner (Controller)', time: '2026-11-26 12:30', text: 'SIA licence and Home Office Right-to-Work verified in Control Room.' }
           ]
         },
         {
-          id: 'REG-1040', name: 'CleanBright Facilities Ltd', tradingName: 'CleanBright UK', entityType: 'Limited Company (Ltd)', role: 'Job Giver',
+          id: 'REG-1040', name: 'CleanBright Facilities Ltd', tradingName: 'CleanBright UK', entityType: 'Limited Company (Ltd)', role: 'Client',
           address: '88 Bishopsgate, Suite 3B', city: 'London', borough: 'City of London', postcode: 'EC2A 4NE', date: '2026-11-25 16:05', status: 'Approved',
           contactName: 'David Patel', contactRole: 'Managing Partner', email: 'david.patel@cleanbright.co.uk', phone: '+44 20 7946 0821',
           companyNo: '11294002', vatNo: 'GB 412 9001 88', insuranceExp: '2027-08-15', trade: 'Commercial Cleaning Services',
@@ -578,7 +578,7 @@
           ]
         },
         {
-          id: 'REG-1039', name: 'Priya Nair', role: 'Job Taker', dob: '1995-11-04', niNumber: 'JL 44 82 10 B (Masked)',
+          id: 'REG-1039', name: 'Priya Nair', role: 'Worker', dob: '1995-11-04', niNumber: 'JL 44 82 10 B (Masked)',
           address: '19 Hunslet Lane', city: 'Leeds', borough: 'Leeds City Council', postcode: 'LS10 1JQ', date: '2026-11-25 09:20', status: 'Approved',
           contactName: 'Priya Nair', emergencyName: 'Arjun Nair (Brother)', emergencyPhone: '+44 7700 900810',
           email: 'priya.nair@example.co.uk', phone: '+44 7700 900733',
@@ -596,7 +596,7 @@
           ]
         },
         {
-          id: 'REG-1038', name: 'Harbour Mall Estates Ltd', tradingName: 'Harbour Mall', entityType: 'Limited Company (Ltd)', role: 'Job Giver',
+          id: 'REG-1038', name: 'Harbour Mall Estates Ltd', tradingName: 'Harbour Mall', entityType: 'Limited Company (Ltd)', role: 'Client',
           address: '12 South Atrium Walk', city: 'Liverpool', borough: 'Liverpool City Council', postcode: 'L1 8JQ', date: '2026-11-24 13:50', status: 'Approved',
           contactName: 'Sarah Jenkins', contactRole: 'Estate Manager', email: 'ops@harbourmall.co.uk', phone: '+44 151 496 0400',
           companyNo: '08117430', vatNo: 'GB 218 7740 12', insuranceExp: '2027-01-31', trade: 'Retail Estate Management',
@@ -611,7 +611,7 @@
           ]
         },
         {
-          id: 'REG-1037', name: 'Callum Reid', role: 'Job Taker', dob: '1989-02-22', niNumber: 'SC 71 09 22 A (Masked)',
+          id: 'REG-1037', name: 'Callum Reid', role: 'Worker', dob: '1989-02-22', niNumber: 'SC 71 09 22 A (Masked)',
           address: '74 Argyle Street', city: 'Glasgow', borough: 'Glasgow City Council', postcode: 'G1 2FF', date: '2026-11-23 18:10', status: 'Needs Review',
           contactName: 'Callum Reid', emergencyName: 'Fiona Reid (Mother)', emergencyPhone: '+44 7700 900321',
           email: 'callum.reid@example.co.uk', phone: '+44 7700 900981',
@@ -629,7 +629,7 @@
           ]
         },
         {
-          id: 'REG-1043', name: 'Amelia Foster', giverType: 'Individual', entityType: 'Individual Person', role: 'Job Giver',
+          id: 'REG-1043', name: 'Amelia Foster', giverType: 'Individual', entityType: 'Individual Person', role: 'Client',
           address: '18 Calthorpe Road', city: 'Birmingham', borough: 'Birmingham City Council', postcode: 'B15 2TT', date: '2026-11-26 16:40', status: 'Pending Approval',
           contactName: 'Amelia Foster', contactRole: 'Homeowner / Private Hirer', email: 'amelia.foster@example.co.uk', phone: '+44 7700 900612',
           companyNo: 'Individual KYC (No Company Reg)', vatNo: 'N/A (Private Individual)', trade: 'Residential Cleaning & Private Event Security',
@@ -640,7 +640,7 @@
             { label: 'Job Location Postcode & Safety Check', done: false, meta: 'Pending final approval' }
           ],
           notes: [
-            { actor: 'System', time: '2026-11-26 16:40', text: 'Registered as Individual Person Job Giver (Job location postcode: B15 2TT).' }
+            { actor: 'System', time: '2026-11-26 16:40', text: 'Registered as Individual Person Client (Job location postcode: B15 2TT).' }
           ]
         }
       ],
@@ -670,7 +670,7 @@
           insuranceStatus: 'Verified (Exp 2027-01-31)', controller: 'Sophie Turner',
           agreementSigned: true, agreementSignatory: 'Sarah Jenkins', agreementRole: 'Estate Manager', agreementSignedAt: '2026-06-08 09:30', agreementVersion: 'G&G-UK-CRA-v1.0', agreementSigDataUrl: '',
           activeJobs: 6, totalJobs: 39, completedJobs: 31, pendingJobs: 8, hoursGiven: 312, totalSpendGbp: 7180, sites: 3, status: 'Active', joined: '2026-06-08',
-          notes: [{ actor: 'Sophie Turner (Controller)', time: '2026-11-24 12:15', text: 'Updated loading bay photo guidelines shared with Job Takers.' }]
+          notes: [{ actor: 'Sophie Turner (Controller)', time: '2026-11-24 12:15', text: 'Updated loading bay photo guidelines shared with Workers.' }]
         },
         {
           id: 'JG-204', company: 'NorthGate Logistics', tradingName: 'NorthGate Depots', entityType: 'LLP', contact: 'Tom Bradshaw', contactRole: 'Site Supervisor',
@@ -824,7 +824,7 @@
           rateGbp: 195, invoiceRef: 'Unbilled',
           giverPhotos: 1, takerPhotos: 0,
           photos: [
-            { id: 'PH-109', byRole: 'Job Giver', byName: 'Oliver Bennett', label: 'Front Entrance & Gatehouse Point', time: '2026-11-26 19:20', review: 'Accepted' }
+            { id: 'PH-109', byRole: 'Client', byName: 'Oliver Bennett', label: 'Front Entrance & Gatehouse Point', time: '2026-11-26 19:20', review: 'Accepted' }
           ],
           calls: [],
           decisions: [],
@@ -844,15 +844,15 @@
           rateGbp: 210, invoiceRef: 'INV-2051 (Draft)',
           giverPhotos: 2, takerPhotos: 3,
           photos: [
-            { id: 'PH-101', byRole: 'Job Giver', byName: 'Hannah Clarke', label: 'Gate B Keypad & Access Point', time: '2026-11-26 17:10', review: 'Accepted' },
-            { id: 'PH-102', byRole: 'Job Giver', byName: 'Hannah Clarke', label: 'Loading Bay Barrier Check', time: '2026-11-26 17:12', review: 'Accepted' },
-            { id: 'PH-103', byRole: 'Job Taker', byName: 'Daniel Okafor', label: 'Site Arrival Confirmation', time: '2026-11-26 19:54', review: 'Accepted' },
-            { id: 'PH-104', byRole: 'Job Taker', byName: 'Daniel Okafor', label: 'Gatehouse Logbook Setup', time: '2026-11-26 20:05', review: 'Accepted' },
-            { id: 'PH-105', byRole: 'Job Taker', byName: 'Daniel Okafor', label: 'Perimeter Walk #1', time: '2026-11-26 21:02', review: 'Pending Review' }
+            { id: 'PH-101', byRole: 'Client', byName: 'Hannah Clarke', label: 'Gate B Keypad & Access Point', time: '2026-11-26 17:10', review: 'Accepted' },
+            { id: 'PH-102', byRole: 'Client', byName: 'Hannah Clarke', label: 'Loading Bay Barrier Check', time: '2026-11-26 17:12', review: 'Accepted' },
+            { id: 'PH-103', byRole: 'Worker', byName: 'Daniel Okafor', label: 'Site Arrival Confirmation', time: '2026-11-26 19:54', review: 'Accepted' },
+            { id: 'PH-104', byRole: 'Worker', byName: 'Daniel Okafor', label: 'Gatehouse Logbook Setup', time: '2026-11-26 20:05', review: 'Accepted' },
+            { id: 'PH-105', byRole: 'Worker', byName: 'Daniel Okafor', label: 'Perimeter Walk #1', time: '2026-11-26 21:02', review: 'Pending Review' }
           ],
           calls: [
-            { target: 'Daniel Okafor (Job Taker)', time: '2026-11-26 19:15', outcome: 'Answered', note: 'Reminder call 45m before shift — confirmed en route.', nextFollowUp: 'Completed' },
-            { target: 'Hannah Clarke (Job Giver)', time: '2026-11-26 20:10', outcome: 'Answered', note: 'Confirmed guard checked in at Gate B without issues.', nextFollowUp: 'None' }
+            { target: 'Daniel Okafor (Worker)', time: '2026-11-26 19:15', outcome: 'Answered', note: 'Reminder call 45m before shift — confirmed en route.', nextFollowUp: 'Completed' },
+            { target: 'Hannah Clarke (Client)', time: '2026-11-26 20:10', outcome: 'Answered', note: 'Confirmed guard checked in at Gate B without issues.', nextFollowUp: 'None' }
           ],
           decisions: [
             { actor: 'Sophie Turner', action: 'Approve Arrival & Evidence', time: '2026-11-26 19:58', reason: 'Arrival photo matches Gate B reference.' }
@@ -877,12 +877,12 @@
           rateGbp: 120, invoiceRef: 'INV-2050 (Pending)',
           giverPhotos: 1, takerPhotos: 2,
           photos: [
-            { id: 'PH-201', byRole: 'Job Giver', byName: 'David Patel', label: 'Supply Cupboard & Keycard Location', time: '2026-11-26 16:40', review: 'Accepted' },
-            { id: 'PH-202', byRole: 'Job Taker', byName: 'Priya Nair', label: 'Reception Sign-in & Floor 4 Start', time: '2026-11-26 17:58', review: 'Accepted' },
-            { id: 'PH-203', byRole: 'Job Taker', byName: 'Priya Nair', label: 'Floor 5 Kitchenette Before Photo', time: '2026-11-26 18:30', review: 'Pending Review' }
+            { id: 'PH-201', byRole: 'Client', byName: 'David Patel', label: 'Supply Cupboard & Keycard Location', time: '2026-11-26 16:40', review: 'Accepted' },
+            { id: 'PH-202', byRole: 'Worker', byName: 'Priya Nair', label: 'Reception Sign-in & Floor 4 Start', time: '2026-11-26 17:58', review: 'Accepted' },
+            { id: 'PH-203', byRole: 'Worker', byName: 'Priya Nair', label: 'Floor 5 Kitchenette Before Photo', time: '2026-11-26 18:30', review: 'Pending Review' }
           ],
           calls: [
-            { target: 'Priya Nair (Job Taker)', time: '2026-11-26 17:15', outcome: 'Answered', note: 'Confirmed arrival at Bishopsgate.', nextFollowUp: '22:05 completion check' }
+            { target: 'Priya Nair (Worker)', time: '2026-11-26 17:15', outcome: 'Answered', note: 'Confirmed arrival at Bishopsgate.', nextFollowUp: '22:05 completion check' }
           ],
           decisions: [
             { actor: 'Liam Walsh', action: 'Approve Start', time: '2026-11-26 18:02', reason: 'On-time check-in verified.' }
@@ -907,7 +907,7 @@
           giverPhotos: 0, takerPhotos: 0,
           photos: [],
           calls: [
-            { target: 'Marcus Bennett (Job Taker)', time: '2026-11-26 18:45', outcome: 'Answered', note: 'Confirmed en route, ETA 15 mins; reminded about SIA badge renewal upload.', nextFollowUp: '19:05 arrival check' }
+            { target: 'Marcus Bennett (Worker)', time: '2026-11-26 18:45', outcome: 'Answered', note: 'Confirmed en route, ETA 15 mins; reminded about SIA badge renewal upload.', nextFollowUp: '19:05 arrival check' }
           ],
           decisions: [
             { actor: 'Liam Walsh', action: 'Request More Information', time: '2026-11-26 17:50', reason: 'SIA badge renewal image was blurry; asked worker for clearer upload.' }
@@ -931,7 +931,7 @@
           rateGbp: 320, invoiceRef: 'Unbilled',
           giverPhotos: 1, takerPhotos: 0,
           photos: [
-            { id: 'PH-301', byRole: 'Job Giver', byName: 'Tom Bradshaw', label: 'Depot 2 Entry Gate Reference', time: '2026-11-26 10:15', review: 'Accepted' }
+            { id: 'PH-301', byRole: 'Client', byName: 'Tom Bradshaw', label: 'Depot 2 Entry Gate Reference', time: '2026-11-26 10:15', review: 'Accepted' }
           ],
           calls: [],
           decisions: [],
@@ -951,16 +951,16 @@
           rateGbp: 165, invoiceRef: 'INV-2042 (Paid)',
           giverPhotos: 2, takerPhotos: 4,
           photos: [
-            { id: 'PH-401', byRole: 'Job Giver', byName: 'Claire Evans', label: 'Pre-Clean Concourse Condition', time: '2026-11-25 21:30', review: 'Accepted' },
-            { id: 'PH-402', byRole: 'Job Taker', byName: 'Amina Hassan', label: 'Arrival Photo', time: '2026-11-25 21:52', review: 'Accepted' },
-            { id: 'PH-403', byRole: 'Job Taker', byName: 'Amina Hassan', label: 'Main Hall Completed', time: '2026-11-26 03:50', review: 'Accepted' },
-            { id: 'PH-404', byRole: 'Job Giver', byName: 'Claire Evans', label: 'Client Sign-off Inspection Photo', time: '2026-11-26 08:10', review: 'Accepted' }
+            { id: 'PH-401', byRole: 'Client', byName: 'Claire Evans', label: 'Pre-Clean Concourse Condition', time: '2026-11-25 21:30', review: 'Accepted' },
+            { id: 'PH-402', byRole: 'Worker', byName: 'Amina Hassan', label: 'Arrival Photo', time: '2026-11-25 21:52', review: 'Accepted' },
+            { id: 'PH-403', byRole: 'Worker', byName: 'Amina Hassan', label: 'Main Hall Completed', time: '2026-11-26 03:50', review: 'Accepted' },
+            { id: 'PH-404', byRole: 'Client', byName: 'Claire Evans', label: 'Client Sign-off Inspection Photo', time: '2026-11-26 08:10', review: 'Accepted' }
           ],
           calls: [
-            { target: 'Amina Hassan (Job Taker)', time: '2026-11-25 21:15', outcome: 'Answered', note: 'On site early.', nextFollowUp: 'None' }
+            { target: 'Amina Hassan (Worker)', time: '2026-11-25 21:15', outcome: 'Answered', note: 'On site early.', nextFollowUp: 'None' }
           ],
           decisions: [
-            { actor: 'Sophie Turner', action: 'Approve Completion', time: '2026-11-26 08:30', reason: 'Both Job Taker and Job Giver photos verified.' }
+            { actor: 'Sophie Turner', action: 'Approve Completion', time: '2026-11-26 08:30', reason: 'Both Worker and Client photos verified.' }
           ],
           timeline: [
             { actor: 'Metro Retail Group', time: '2026-11-23 15:00', event: 'Job published' },
@@ -982,10 +982,10 @@
           giverPhotos: 0, takerPhotos: 0,
           photos: [],
           calls: [
-            { target: 'Callum Reid (Job Taker)', time: '2026-11-23 16:20', outcome: 'Answered', note: 'Notified worker of client cancellation.', nextFollowUp: 'None' }
+            { target: 'Callum Reid (Worker)', time: '2026-11-23 16:20', outcome: 'Answered', note: 'Notified worker of client cancellation.', nextFollowUp: 'None' }
           ],
           decisions: [
-            { actor: 'Liam Walsh', action: 'Confirm Cancellation', time: '2026-11-23 16:25', reason: 'Job Giver closed site for maintenance.' }
+            { actor: 'Liam Walsh', action: 'Confirm Cancellation', time: '2026-11-23 16:25', reason: 'Client closed site for maintenance.' }
           ],
           timeline: [
             { actor: 'Apex Security Ltd', time: '2026-11-22 10:00', event: 'Job published' },
@@ -1000,7 +1000,7 @@
           region: 'North & Midlands Control Room',
           openJobs: 24,
           messages: [
-            { sender: 'Sophie Turner', time: '18:40', text: 'JOB-8821 started on time. Job Taker uploaded arrival photo and Job Giver shared gate code photo.' },
+            { sender: 'Sophie Turner', time: '18:40', text: 'JOB-8821 started on time. Worker uploaded arrival photo and Client shared gate code photo.' },
             { sender: 'Management', time: '18:45', text: 'Great, please keep an eye on JOB-8819 reminder call before 18:55.' },
             { sender: 'Sophie Turner', time: '19:10', text: 'Call logged for Marcus Bennett (JOB-8819) — confirmed en route, ETA 15 mins.' }
           ]
@@ -1042,23 +1042,23 @@
         }
       ],
       controllerUpdatesFeed: [
-        { id: 'UPD-1', controller: 'Sophie Turner', job: 'JOB-8821', type: 'Arrival Confirmed', note: 'Job Taker confirmed on site; both Job Giver & Job Taker photos verified.', time: '12 mins ago' },
-        { id: 'UPD-2', controller: 'Liam Walsh', job: 'JOB-8819', type: 'Reminder Call Logged', note: 'Called Job Taker (answered). Confirmed en route, 15 min ETA.', time: '28 mins ago' },
+        { id: 'UPD-1', controller: 'Sophie Turner', job: 'JOB-8821', type: 'Arrival Confirmed', note: 'Worker confirmed on site; both Client & Worker photos verified.', time: '12 mins ago' },
+        { id: 'UPD-2', controller: 'Liam Walsh', job: 'JOB-8819', type: 'Reminder Call Logged', note: 'Called Worker (answered). Confirmed en route, 15 min ETA.', time: '28 mins ago' },
         { id: 'UPD-3', controller: 'Liam Walsh', job: 'JT-503', type: 'Document Escalation', note: 'Requested clearer ID/SIA badge photo from Marcus Bennett.', time: '1 hr ago' },
-        { id: 'UPD-4', controller: 'Sophie Turner', job: 'JOB-8815', type: 'Shift Approved', note: 'Approved final completion photos from Job Taker & Job Giver.', time: '3 hrs ago' }
+        { id: 'UPD-4', controller: 'Sophie Turner', job: 'JOB-8815', type: 'Shift Approved', note: 'Approved final completion photos from Worker & Client.', time: '3 hrs ago' }
       ],
       emails: [
         { id: 1, provider: 'outlook', from: 'Hannah Clarke <hannah@apexsecurity.co.uk>', subject: 'Q4 Staffing Schedule & Additional Manchester Sites', preview: 'Hi Management team, please find our updated site forecast for December...', time: '18:22', unread: true, body: 'Hi Management team,\n\nWe are adding 4 additional night security sites in Trafford Park starting 1st December. We have already drafted the shifts in Guard & Gleam mobile app.\n\nCould your Controller team confirm document readiness for the assigned guards?\n\nBest regards,\nHannah Clarke — Apex Security Ltd' },
         { id: 2, provider: 'gmail', from: 'CleanBright Accounts <billing@cleanbright.co.uk>', subject: 'Invoice #INV-2044 Settlement Confirmation', preview: 'Payment of £6,420.00 has been processed for November cleaning shifts...', time: '16:05', unread: true, body: 'Hello Guard & Gleam Accounts,\n\nPlease confirm receipt of £6,420.00 for Invoice #INV-2044 covering London EC2 shifts.\n\nRegards,\nCleanBright Accounts' },
         { id: 3, provider: 'outlook', from: 'Sophie Turner <sophie.t@guardandgleam.co.uk>', subject: 'End-of-Shift Control Room Summary (North)', preview: '24 active/upcoming shifts monitored, 1 pending document check...', time: '14:30', unread: false, body: 'Summary for Management:\n- 24 monitored shifts\n- 19 arrival confirmations completed\n- 4 reminder calls logged (all answered)\n- 1 document escalation pending re-upload' },
-        { id: 4, provider: 'gmail', from: 'Harbour Mall Estates <ops@harbourmall.co.uk>', subject: 'Site Access Photo Guidelines', preview: 'Attached updated reception sign-in instructions for Job Takers...', time: 'Yesterday', unread: false, body: 'Hi team,\n\nPlease ensure all Job Takers arriving at Harbour Mall review the updated loading bay photo uploaded by our Duty Manager inside the app.\n\nThanks!' }
+        { id: 4, provider: 'gmail', from: 'Harbour Mall Estates <ops@harbourmall.co.uk>', subject: 'Site Access Photo Guidelines', preview: 'Attached updated reception sign-in instructions for Workers...', time: 'Yesterday', unread: false, body: 'Hi team,\n\nPlease ensure all Workers arriving at Harbour Mall review the updated loading bay photo uploaded by our Duty Manager inside the app.\n\nThanks!' }
       ],
       accessUsers: [
         { name: 'Alex Morgan', email: 'alex.morgan@guardandgleam.co.uk', role: 'Owner / Manager / Admin', scope: 'Full Operation', status: 'Active' },
         { name: 'Sophie Turner', email: 'sophie.t@guardandgleam.co.uk', role: 'Controller', scope: 'North & Midlands Queue', status: 'Active' },
         { name: 'Liam Walsh', email: 'liam.w@guardandgleam.co.uk', role: 'Controller', scope: 'London & South Queue', status: 'Active' },
-        { name: 'Hannah Clarke', email: 'hannah@apexsecurity.co.uk', role: 'Unified Member (Job Giver ⇄ Job Taker)', scope: 'Apex Security Ltd (Hire & Work Mode Switch)', status: 'Active' },
-        { name: 'Daniel Okafor', email: 'daniel.o@example.co.uk', role: 'Unified Member (Job Giver ⇄ Job Taker)', scope: 'Work Shifts + Request Shifts (1 Account)', status: 'Active' }
+        { name: 'Hannah Clarke', email: 'hannah@apexsecurity.co.uk', role: 'Unified Member (Client ⇄ Worker)', scope: 'Apex Security Ltd (Hire & Work Mode Switch)', status: 'Active' },
+        { name: 'Daniel Okafor', email: 'daniel.o@example.co.uk', role: 'Unified Member (Client ⇄ Worker)', scope: 'Work Shifts + Request Shifts (1 Account)', status: 'Active' }
       ],
       rangeData: {
         '7d': {
@@ -1115,8 +1115,8 @@
     const navItems = [
       { id: 'overview', label: 'Overview', badge: null },
       { id: 'registrations', label: 'Registrations', badge: () => state.registrations.filter(r => r.status === 'Pending Approval').length || null },
-      { id: 'job-givers', label: 'Job Givers', badge: null },
-      { id: 'job-takers', label: 'Job Takers', badge: null },
+      { id: 'job-givers', label: 'Clients', badge: null },
+      { id: 'job-takers', label: 'Workers', badge: null },
       { id: 'jobs', label: 'Jobs Overview', badge: () => state.jobs.filter(j => j.status === 'Active').length },
       { id: 'finance', label: 'Financial Graphs', badge: null },
       { id: 'controllers', label: 'Controller Updates', badge: () => state.controllerUpdatesFeed.length },
@@ -1128,16 +1128,16 @@
 
     const tabMeta = {
       'overview': ['Overview Dashboard', 'Key totals, financial graphs, Controller updates & mailbox'],
-      'registrations': ['Registrations', 'New Job Giver and Job Taker registrations awaiting review or approved'],
-      'job-givers': ['Job Givers', 'Businesses publishing shifts and their current job activity'],
-      'job-takers': ['Job Takers (Job Receivers)', 'Registered workers & verification status (sensitive ID files restricted to Controllers)'],
+      'registrations': ['Registrations', 'New Client and Worker registrations awaiting review or approved'],
+      'job-givers': ['Clients', 'Businesses publishing shifts and their current job activity'],
+      'job-takers': ['Workers', 'Registered workers & verification status (sensitive ID files restricted to Controllers)'],
       'jobs': ['Jobs Overview', 'All jobs across Draft, Open, Assigned, Active, Completed, and Cancelled statuses'],
       'finance': ['Financial Graphs', 'Separate financial measures with date range, GBP currency, data source & timestamp'],
       'controllers': ['Controller Updates', 'Live Control Room feed, escalations & two-way Management ↔ Controller chat'],
       'reports': ['Reports', 'Operational & financial summary exports'],
       'email': ['Email — Outlook & Gmail', 'OAuth-connected mailboxes with permission scopes and revoke controls'],
-      'portal': ['Job Giver & Job Taker Web Portal', 'UK website portal login view — synced feature-for-feature with the Mobile App'],
-      'access': ['User & Access Management', 'Role-based permissions across Management, Controllers, Job Givers, and Job Takers']
+      'portal': ['Client & Worker Web Portal', 'UK website portal login view — synced feature-for-feature with the Mobile App'],
+      'access': ['User & Access Management', 'Role-based permissions across Management, Controllers, Clients, and Workers']
     };
 
     function showToast(msg) {
@@ -1330,7 +1330,7 @@
           </div>
 
           <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2 max-h-48 overflow-y-auto leading-relaxed">
-            <p><strong>1. Complete On-Site Responsibility of Supplied Workers &amp; Guards:</strong> The Client (Job Giver) agrees that upon arrival and book-on of any Guard &amp; Gleam worker or SIA security operative at the nominated site (<span class="font-mono">${giver.postcode}</span>), <strong>day-to-day operational direction, site supervision, safe system of work, and complete on-site responsibility for that worker or guard rest with the Client</strong> until shift book-off.</p>
+            <p><strong>1. Complete On-Site Responsibility of Supplied Workers &amp; Guards:</strong> The Client (Hirer) agrees that upon arrival and book-on of any Guard &amp; Gleam worker or SIA security operative at the nominated site (<span class="font-mono">${giver.postcode}</span>), <strong>day-to-day operational direction, site supervision, safe system of work, and complete on-site responsibility for that worker or guard rest with the Client</strong> until shift book-off.</p>
             <p><strong>2. Site Induction, Health &amp; Safety &amp; Statutory Welfare:</strong> The Client shall deliver a clear site/safety induction, provide accurate Conduct Regulations Section 7 hazard &amp; COSHH information prior to supply, supply site-specific PPE where required, and ensure statutory rest breaks (minimum 20-minute break on shifts over 6 hours) and lone-worker welfare access.</p>
             <p><strong>3. Insurance &amp; Control Room Cooperation:</strong> The Client warrants valid Public &amp; Employers' Liability cover (commercial clients) or safe premises access (individual hirers) and agrees to notify the Guard &amp; Gleam Control Room immediately of any site incident or emergency.</p>
           </div>
@@ -1544,7 +1544,7 @@
           </div>
 
           <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
-            🔒 <strong>UK GDPR Data Minimisation:</strong> Only role-specific operational &amp; compliance credentials (${isSec ? 'SIA badge, DBS, H&S, vehicle readiness' : 'COSHH certificate, PPE/hygiene, DBS, H&S'}) are shared with the Job Giver upon booking. Home address, DOB, NI number, and raw passport scans stay restricted to the Control Room.
+            🔒 <strong>UK GDPR Data Minimisation:</strong> Only role-specific operational &amp; compliance credentials (${isSec ? 'SIA badge, DBS, H&S, vehicle readiness' : 'COSHH certificate, PPE/hygiene, DBS, H&S'}) are shared with the Client upon booking. Home address, DOB, NI number, and raw passport scans stay restricted to the Control Room.
           </div>
           <div class="flex justify-end gap-2">
             <button type="button" onclick="closeModal();" class="boardui-btn-primary px-4 py-2 rounded-lg font-medium">Close</button>
@@ -1599,24 +1599,24 @@
     function exportComplianceExcel(kind, periodLabel = '1-Year (Last 12 Months)') {
       const stamp = new Date().toISOString().slice(0, 10);
       if (kind === 'job-givers' || kind === 'clients') {
-        const headers = ['Job Giver ID', 'Account Type', 'Company / Individual Name', 'Trading Name', 'Entity Type', 'Primary Contact', 'Email', 'UK Phone', 'Street Address', 'City', 'Borough / Council', 'UK Postcode', 'Sector', 'Companies House / ID Ref', 'VAT No.', 'Insurance / Check', 'Client Responsibility Agreement', 'Agreement Signatory', 'Agreement Signed At', 'Total Jobs (1Y)', 'Completed', 'Pending', 'Hours Work Given (1Y)', 'Total Spendings GBP (1Y)', 'Status', 'Joined Date', 'Export Period'];
+        const headers = ['Client ID', 'Account Type', 'Company / Individual Name', 'Trading Name', 'Entity Type', 'Primary Contact', 'Email', 'UK Phone', 'Street Address', 'City', 'Borough / Council', 'UK Postcode', 'Sector', 'Companies House / ID Ref', 'VAT No.', 'Insurance / Check', 'Client Responsibility Agreement', 'Agreement Signatory', 'Agreement Signed At', 'Total Jobs (1Y)', 'Completed', 'Pending', 'Hours Work Given (1Y)', 'Total Spendings GBP (1Y)', 'Status', 'Joined Date', 'Export Period'];
         const rows = state.jobGivers.map(g => [g.id, g.giverType || 'Company', g.company, g.tradingName, g.entityType, g.contact, g.email, g.phone, g.address, g.city, g.borough, g.postcode, g.sector, g.regNo, g.vatNo, g.insuranceStatus, g.agreementSigned ? `Signed (${g.agreementVersion || 'v1.0'})` : 'Pending Signature', g.agreementSignatory || 'Not Signed', g.agreementSignedAt || '—', g.totalJobs, g.completedJobs ?? 0, g.pendingJobs ?? g.activeJobs, g.hoursGiven ?? 0, g.totalSpendGbp ?? 0, g.status, g.joined, periodLabel]);
         downloadExcelCsv(`guard-gleam-job-givers-${stamp}.csv`, headers, rows);
-        showToast(`Downloaded ${rows.length} Job Giver (Client) records (${periodLabel}) for Excel`);
+        showToast(`Downloaded ${rows.length} Client records (${periodLabel}) for Excel`);
         return;
       }
       if (kind === 'job-takers' || kind === 'workers') {
-        const headers = ['Job Taker ID', 'Full Legal Name', 'DOB', 'Role / Trade', 'Are You a Student (20h Cap)', 'Weekly Hours Limit', 'Current Week Hours Used (Calc)', 'Email', 'UK Phone', 'Residential Address', 'City', 'Borough / Council', 'UK Postcode', 'Right-to-Work Type', 'RTW Ref / Share Code', 'RTW Expiry', 'SIA / Cert Ref', 'DBS Status', 'Verification Status', 'Active Shifts', 'Completed Shifts (1Y)', 'Total Hours Worked (1Y)', 'Total Earnings GBP (1Y)', 'Joined Date', 'Export Period'];
+        const headers = ['Worker ID', 'Full Legal Name', 'DOB', 'Role / Trade', 'Are You a Student (20h Cap)', 'Weekly Hours Limit', 'Current Week Hours Used (Calc)', 'Email', 'UK Phone', 'Residential Address', 'City', 'Borough / Council', 'UK Postcode', 'Right-to-Work Type', 'RTW Ref / Share Code', 'RTW Expiry', 'SIA / Cert Ref', 'DBS Status', 'Verification Status', 'Active Shifts', 'Completed Shifts (1Y)', 'Total Hours Worked (1Y)', 'Total Earnings GBP (1Y)', 'Joined Date', 'Export Period'];
         const rows = state.jobTakers.map(t => [t.id, t.name, t.dob, t.trade, t.isStudent ? 'Yes (Student - Max 20h/wk)' : 'No', t.isStudent ? '20' : 'Unlimited (UK WTR)', getWeeklyStudentHoursUsed(t), t.email, t.phone, t.address, t.city, t.borough, t.postcode, t.rtwType, t.rtwRef, t.rtwExpiry, t.licenceRef, t.dbsStatus, t.docsStatus, t.activeShifts, t.completed, t.totalHoursWorked ?? 0, t.totalEarningsGbp ?? 0, t.joined, periodLabel]);
         downloadExcelCsv(`guard-gleam-job-takers-${stamp}.csv`, headers, rows);
-        showToast(`Downloaded ${rows.length} Job Taker (Worker) records (${periodLabel}) for Excel`);
+        showToast(`Downloaded ${rows.length} Worker records (${periodLabel}) for Excel`);
         return;
       }
       if (kind === 'combined') {
         const headers = ['Record Category', 'ID', 'Name / Company', 'Role / Account Type', 'Student 20h Cap', 'City', 'Borough / Council', 'UK Postcode', 'Email', 'Phone', 'Hours (1Y)', 'Amount GBP (1Y)', 'Verification / Status', 'Joined Date', 'Export Period'];
         const rows = [
-          ...state.jobGivers.map(g => ['Job Giver (Client)', g.id, g.company, g.giverType || 'Company', 'N/A', g.city, g.borough, g.postcode, g.email, g.phone, g.hoursGiven ?? 0, g.totalSpendGbp ?? 0, g.status, g.joined, periodLabel]),
-          ...state.jobTakers.map(t => ['Job Taker (Worker)', t.id, t.name, t.trade, t.isStudent ? `Yes (${getWeeklyStudentHoursUsed(t)}/20h wk)` : 'No', t.city, t.borough, t.postcode, t.email, t.phone, t.totalHoursWorked ?? 0, t.totalEarningsGbp ?? 0, t.docsStatus, t.joined, periodLabel])
+          ...state.jobGivers.map(g => ['Client', g.id, g.company, g.giverType || 'Company', 'N/A', g.city, g.borough, g.postcode, g.email, g.phone, g.hoursGiven ?? 0, g.totalSpendGbp ?? 0, g.status, g.joined, periodLabel]),
+          ...state.jobTakers.map(t => ['Worker', t.id, t.name, t.trade, t.isStudent ? `Yes (${getWeeklyStudentHoursUsed(t)}/20h wk)` : 'No', t.city, t.borough, t.postcode, t.email, t.phone, t.totalHoursWorked ?? 0, t.totalEarningsGbp ?? 0, t.docsStatus, t.joined, periodLabel])
         ];
         downloadExcelCsv(`guard-gleam-visa-proof-all-1year-${stamp}.csv`, headers, rows);
         showToast(`Downloaded Combined 1-Year Client + Worker Excel (${rows.length} records)`);
@@ -1883,8 +1883,8 @@
       const d = state.rangeData[state.range];
       if (state.activeTab === 'overview') {
         drawBarLineChart('overview-reg-chart', d.regTrendLabels, [
-          { label: 'Job Givers', data: d.regGivers, colorVar: '--chart-2' },
-          { label: 'Job Takers', data: d.regTakers, colorVar: '--chart-1' }
+          { label: 'Clients', data: d.regGivers, colorVar: '--chart-2' },
+          { label: 'Workers', data: d.regTakers, colorVar: '--chart-1' }
         ]);
         drawBarLineChart('overview-fin-chart', d.finLabels, [
           { label: 'Invoices Issued', data: d.invoicesIssued, colorVar: '--chart-2', isCurrency: true },
@@ -2019,8 +2019,8 @@
         <!-- BoardUI Footer-Variant KPI Stat Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           ${statCard({ jump: 'registrations', label: `Total Registrations (${state.range.toUpperCase()})`, value: d.kpis.registrations, delta: d.kpis.regDelta, caption: `${state.registrations.filter(r => r.status === 'Pending Approval').length} pending approval`, iconSvg: ICONS.registrations, tintVar: '--chart-1' })}
-          ${statCard({ jump: 'job-givers', label: 'Total Job Givers', value: d.kpis.jobGivers, delta: d.kpis.giverDelta, caption: 'Registered businesses', iconSvg: ICONS['job-givers'], tintVar: '--chart-2' })}
-          ${statCard({ jump: 'job-takers', label: 'Total Job Takers', value: d.kpis.jobTakers, delta: d.kpis.takerDelta, caption: 'Workers / receivers', iconSvg: ICONS['job-takers'], tintVar: '--chart-3' })}
+          ${statCard({ jump: 'job-givers', label: 'Total Clients', value: d.kpis.jobGivers, delta: d.kpis.giverDelta, caption: 'Registered businesses', iconSvg: ICONS['job-givers'], tintVar: '--chart-2' })}
+          ${statCard({ jump: 'job-takers', label: 'Total Workers', value: d.kpis.jobTakers, delta: d.kpis.takerDelta, caption: 'Security & Cleaning Workers', iconSvg: ICONS['job-takers'], tintVar: '--chart-3' })}
           ${statCard({ jump: 'jobs', label: 'Currently Active Jobs', value: d.kpis.activeJobs, delta: d.kpis.activeDelta, caption: 'Live in Control Room', iconSvg: ICONS.jobs, tintVar: '--chart-4' })}
         </section>
 
@@ -2064,12 +2064,12 @@
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <div>
               <h2 class="text-sm font-semibold">Registration Trends (${state.range.toUpperCase()})</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Job Giver vs Job Taker sign-ups over selected period</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Client vs Worker sign-ups over selected period</p>
             </div>
             <div class="w-full"><canvas id="overview-reg-chart"></canvas></div>
             <div class="flex flex-wrap gap-4 text-xs text-[var(--muted-foreground)]">
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)]"></span>Job Givers</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Job Takers</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-2)]"></span>Clients</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Workers</span>
             </div>
           </div>
         </section>
@@ -2227,15 +2227,15 @@
             <!-- Left Column: Account Details + Verification Checklist + Notes -->
             <div class="lg:col-span-7 space-y-4">
               <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-                <h3 class="text-sm font-semibold">${reg.role === 'Job Giver' ? 'Business KYC &amp; Contact Details' : 'Worker KYC &amp; Identity Summary'}</h3>
+                <h3 class="text-sm font-semibold">${reg.role === 'Client' ? 'Business KYC &amp; Contact Details' : 'Worker KYC &amp; Identity Summary'}</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
-                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Job Giver' ? 'Authorised Contact' : 'Full Legal Name'}</div>
+                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Client' ? 'Authorised Contact' : 'Full Legal Name'}</div>
                     <div class="font-medium mt-0.5">${reg.contactName}${reg.contactRole ? ` (${reg.contactRole})` : ''}</div>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
-                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Job Giver' ? 'Trading Name' : 'Date of Birth'}</div>
-                    <div class="font-medium mt-0.5 tabular-nums">${reg.role === 'Job Giver' ? (reg.tradingName || reg.name) : (reg.dob || '—')}</div>
+                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Client' ? 'Trading Name' : 'Date of Birth'}</div>
+                    <div class="font-medium mt-0.5 tabular-nums">${reg.role === 'Client' ? (reg.tradingName || reg.name) : (reg.dob || '—')}</div>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
                     <div class="text-[var(--muted-foreground)]">Email Address</div>
@@ -2246,7 +2246,7 @@
                     <div class="font-medium mt-0.5 tabular-nums">${reg.phone}</div>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] sm:col-span-2">
-                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Job Giver' ? 'Street Address' : 'Residential Street Address'}</div>
+                    <div class="text-[var(--muted-foreground)]">${reg.role === 'Client' ? 'Street Address' : 'Residential Street Address'}</div>
                     <div class="font-medium mt-0.5">${reg.address || '—'}</div>
                   </div>
                   <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2263,7 +2263,7 @@
                       <div class="font-semibold mt-0.5 font-mono">${reg.postcode || '—'}</div>
                     </div>
                   </div>
-                  ${reg.role === 'Job Giver' ? `
+                  ${reg.role === 'Client' ? `
                     <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
                       <div class="text-[var(--muted-foreground)]">UK Legal Entity &amp; Sector</div>
                       <div class="font-medium mt-0.5">${reg.entityType || 'Limited Company (Ltd)'} · ${reg.trade}</div>
@@ -2299,7 +2299,7 @@
                   <h3 class="text-sm font-semibold">Onboarding &amp; Verification Status</h3>
                   <span class="text-xs text-[var(--muted-foreground)]">Assigned Controller: <strong class="text-[var(--foreground)]">${reg.controller}</strong></span>
                 </div>
-                ${reg.role === 'Job Taker' ? `
+                ${reg.role === 'Worker' ? `
                   <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
                     <strong class="text-[var(--foreground)]">Privacy Rule:</strong> Sensitive worker ID images are reviewed directly by Controllers in the Control Room; Management sees verification status and audit notes.
                   </div>
@@ -2366,14 +2366,14 @@
 
     function renderCreateRegistration() {
       const roles = [
-        { value: 'Job Giver', title: 'Job Giver', desc: 'Creates & manages shifts (Expo Mobile)' },
-        { value: 'Job Taker', title: 'Job Taker (Job Receiver)', desc: 'Finds & completes shifts (Expo Mobile)' }
+        { value: 'Client', title: 'Client', desc: 'Creates & manages shifts (Expo Mobile)' },
+        { value: 'Worker', title: 'Worker', desc: 'Finds & completes shifts (Expo Mobile)' }
       ];
-      const r = state.newRegRole === 'Job Taker' ? 'Job Taker' : 'Job Giver';
-      const isGiver = r === 'Job Giver';
+      const r = state.newRegRole === 'Worker' ? 'Worker' : 'Client';
+      const isGiver = r === 'Client';
       const isIndividualGiver = isGiver && state.newRegGiverType === 'Individual';
       const isCompanyGiver = isGiver && !isIndividualGiver;
-      const isTaker = r === 'Job Taker';
+      const isTaker = r === 'Worker';
 
       return `
         <form id="create-reg-form" class="space-y-4">
@@ -2396,7 +2396,7 @@
             <div class="lg:col-span-8 space-y-4">
               <!-- Role Selection Cards (BoardUI Radio Card pattern) -->
               <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-                <h3 class="text-sm font-semibold">1. Select Initial Account Setup <span class="text-xs font-normal text-[var(--muted-foreground)]">(1 Unified Login supports both Job Giver &amp; Job Taker)</span></h3>
+                <h3 class="text-sm font-semibold">1. Select Initial Account Setup <span class="text-xs font-normal text-[var(--muted-foreground)]">(1 Unified Login supports both Client &amp; Worker)</span></h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   ${roles.map(role => {
                     const active = r === role.value;
@@ -2417,7 +2417,7 @@
                 </div>
                 <label class="flex items-center gap-2 pt-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
                   <input id="new-reg-dual-mode" type="checkbox" checked class="accent-[var(--primary)]" />
-                  <span><strong>Enable Dual Mode Switch (Recommended):</strong> Same user can both <strong>request jobs (Job Giver)</strong> &amp; <strong>do jobs (Job Taker)</strong> on 1 login (self-booking blocked).</span>
+                  <span><strong>Enable Dual Mode Switch (Recommended):</strong> Same user can both <strong>request jobs (Client)</strong> &amp; <strong>do jobs (Worker)</strong> on 1 login (self-booking blocked).</span>
                 </label>
                 ${isGiver ? `
                   <div class="pt-3 border-t border-[var(--border)] space-y-2">
@@ -2660,7 +2660,7 @@
                   <textarea id="new-reg-note" rows="3" placeholder="Optional note for Controller or audit trail..." class="w-full px-3 py-2 rounded-[10px] bg-[var(--content)] border border-[var(--border)]"></textarea>
                 </div>
                 <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
-                  ${isTaker ? 'After creation, the Job Taker uploads ID/verification documents in the Expo mobile app; the assigned Controller verifies them in the Control Room.' : 'Backend enforces role &amp; record-level permissions on every API request.'}
+                  ${isTaker ? 'After creation, the Worker uploads ID/verification documents in the Expo mobile app; the assigned Controller verifies them in the Control Room.' : 'Backend enforces role &amp; record-level permissions on every API request.'}
                 </div>
               </div>
             </div>
@@ -2774,14 +2774,14 @@
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <button id="cancel-create-giver" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">
-                ← Back to Job Givers
+                ← Back to Clients
               </button>
               <div>
-                <h2 class="text-sm font-semibold">Add New Job Giver (${isInd ? 'Individual Person' : 'Company / Business'})</h2>
+                <h2 class="text-sm font-semibold">Add New Client (${isInd ? 'Individual Person' : 'Company / Business'})</h2>
                 <p class="text-xs text-[var(--muted-foreground)]">Supports both Company accounts and Individual / Private hirers</p>
               </div>
             </div>
-            <button type="submit" class="boardui-btn-primary px-4 py-2 rounded-[10px] text-xs font-medium hover:opacity-95 transition">Create Job Giver</button>
+            <button type="submit" class="boardui-btn-primary px-4 py-2 rounded-[10px] text-xs font-medium hover:opacity-95 transition">Create Client</button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
@@ -2879,7 +2879,7 @@
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-3">
               <button id="back-to-givers" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">
-                ← Back to Job Givers
+                ← Back to Clients
               </button>
               <div class="flex items-center gap-2.5">
                 <span class="w-9 h-9 rounded-xl bui-tint-chart2 flex items-center justify-center text-xs font-bold">
@@ -3020,7 +3020,7 @@
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" data-export-kind="job-givers" class="visa-export-btn boardui-btn-secondary px-3 py-1.5 rounded-[10px] text-xs font-medium shrink-0">⬇ Export 1-Yr Excel</button>
               <button id="open-create-giver-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] text-xs font-medium hover:opacity-95 transition shrink-0">
-                + New Job Giver
+                + New Client
               </button>
             </div>
           </div>
@@ -3042,7 +3042,7 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                  <th class="py-2.5 pr-4 font-medium">Job Giver</th>
+                  <th class="py-2.5 pr-4 font-medium">Client</th>
                   <th class="py-2.5 pr-4 font-medium">Type</th>
                   <th class="py-2.5 pr-4 font-medium">Contact</th>
                   <th class="py-2.5 pr-4 font-medium">City · Postcode</th>
@@ -3077,7 +3077,7 @@
                     </td>
                   </tr>
                 `;
-                }).join('') : `<tr><td colspan="9" class="py-6 text-center text-[var(--muted-foreground)]">No Job Givers match the current filters.</td></tr>`}
+                }).join('') : `<tr><td colspan="9" class="py-6 text-center text-[var(--muted-foreground)]">No Clients match the current filters.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -3092,14 +3092,14 @@
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <button id="cancel-create-taker" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">
-                ← Back to Job Takers
+                ← Back to Workers
               </button>
               <div>
-                <h2 class="text-sm font-semibold">Add New Job Taker (Job Receiver)</h2>
+                <h2 class="text-sm font-semibold">Add New Worker</h2>
                 <p class="text-xs text-[var(--muted-foreground)]">Create a worker account and assign Controller document verification</p>
               </div>
             </div>
-            <button type="submit" class="boardui-btn-primary px-4 py-2 rounded-[10px] text-xs font-medium hover:opacity-95 transition">Create Job Taker</button>
+            <button type="submit" class="boardui-btn-primary px-4 py-2 rounded-[10px] text-xs font-medium hover:opacity-95 transition">Create Worker</button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
@@ -3170,7 +3170,7 @@
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-3">
               <button id="back-to-takers" type="button" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] text-xs font-medium hover:bg-[var(--secondary)] transition">
-                ← Back to Job Takers
+                ← Back to Workers
               </button>
               <div class="flex items-center gap-2.5">
                 <span class="w-9 h-9 rounded-xl bui-tint-chart3 flex items-center justify-center text-xs font-bold">
@@ -3359,7 +3359,7 @@
               <span class="text-[var(--muted-foreground)] tabular-nums"><strong class="text-[#22c55e]">${availableWorkersCount}</strong>/${rows.length} green</span>
               <button type="button" data-export-kind="job-takers" class="visa-export-btn boardui-btn-secondary px-3 py-1.5 rounded-[10px] font-medium shrink-0">⬇ Export 1-Yr Excel</button>
               <button id="open-notify-takers-btn" type="button" class="boardui-btn-secondary px-3 py-1.5 rounded-[10px] font-medium shrink-0">Notify Workers</button>
-              <button id="open-create-taker-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] font-medium hover:opacity-95 transition shrink-0">+ New Job Taker</button>
+              <button id="open-create-taker-btn" type="button" class="boardui-btn-primary px-3.5 py-1.5 rounded-[10px] font-medium hover:opacity-95 transition shrink-0">+ New Worker</button>
             </div>
           </div>
 
@@ -3416,7 +3416,7 @@
                       <button data-open-taker="${t.id}" class="open-taker-btn px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium">Details</button>
                     </td>
                   </tr>
-                `).join('') : `<tr><td colspan="7" class="py-6 text-center text-[var(--muted-foreground)]">No Job Takers match the current council, UK postcode, or phone filter.</td></tr>`}
+                `).join('') : `<tr><td colspan="7" class="py-6 text-center text-[var(--muted-foreground)]">No Workers match the current council, UK postcode, or phone filter.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -3589,7 +3589,7 @@
             </div>
             <div class="boardui-card p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
               <div class="text-[var(--muted-foreground)]">Photos Submitted (Giver / Taker)</div>
-              <div class="font-semibold mt-1 tabular-nums">${job.giverPhotos} Job Giver · ${job.takerPhotos} Job Taker</div>
+              <div class="font-semibold mt-1 tabular-nums">${job.giverPhotos} Client · ${job.takerPhotos} Worker</div>
             </div>
             <div class="boardui-card p-3.5 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
               <div class="text-[var(--muted-foreground)]">Financial Entry</div>
@@ -3610,7 +3610,7 @@
                     <div class="font-medium mt-0.5">${job.site} · <span class="text-[var(--muted-foreground)]">${job.city || '—'} · ${job.borough || '—'}</span> · <span class="font-mono font-semibold text-[var(--foreground)]">${job.postcode || '—'}</span></div>
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
-                    <div class="text-[var(--muted-foreground)]">Job Giver (${job.creatorType || 'Company'})</div>
+                    <div class="text-[var(--muted-foreground)]">Client (${job.creatorType || 'Company'})</div>
                     <button data-jump-giver="${job.giver}" class="jump-giver-link font-medium mt-0.5 text-[var(--link)] hover:underline text-left">${job.giver} (${job.giverContact}) →</button>
                     ${(() => {
                       const matchedGiver = state.jobGivers.find(g => g.company === job.giver);
@@ -3619,7 +3619,7 @@
                     })()}
                   </div>
                   <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
-                    <div class="text-[var(--muted-foreground)]">Assigned Job Taker</div>
+                    <div class="text-[var(--muted-foreground)]">Assigned Worker</div>
                     ${job.taker !== 'Unassigned'
                       ? `<button data-jump-taker="${job.taker}" class="jump-taker-link font-medium mt-0.5 text-[var(--link)] hover:underline text-left">${job.taker} (Docs: ${job.takerDocs}) →</button>
                          <div class="mt-1.5"><button type="button" data-shared-job="${job.id}" class="view-shared-worker-btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-medium hover:border-[var(--primary)]">👤 View Shared ${(() => { const tk = state.jobTakers.find(t => t.name === job.taker); return isSecurityJob(job, tk) ? 'Security Guard' : 'Cleaner'; })()} Card</button></div>`
@@ -3698,12 +3698,12 @@
                 </div>
               </div>
 
-              <!-- Photos Uploaded by BOTH Job Giver & Job Taker (Doc 11 & 12) -->
+              <!-- Photos Uploaded by BOTH Client & Worker (Doc 11 & 12) -->
               <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3 text-xs">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 class="text-sm font-semibold">Job Photos &amp; Evidence (Private Storage)</h3>
-                    <p class="text-[var(--muted-foreground)]">Uploaded by both Job Giver &amp; Job Taker · Reviewed by Controller (${job.controller})</p>
+                    <p class="text-[var(--muted-foreground)]">Uploaded by both Client &amp; Worker · Reviewed by Controller (${job.controller})</p>
                   </div>
                   <span class="px-2 py-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)] tabular-nums">${job.photos.length} file(s)</span>
                 </div>
@@ -3712,7 +3712,7 @@
                     ${job.photos.map(p => `
                       <button type="button" data-photo-id="${p.id}" class="job-photo-card text-left p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] transition space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                          <span class="bui-chip ${p.byRole === 'Job Giver' ? 'bui-chip-amber' : 'bui-chip-blue'}">${p.byRole}</span>
+                          <span class="bui-chip ${p.byRole === 'Client' ? 'bui-chip-amber' : 'bui-chip-blue'}">${p.byRole}</span>
                           ${statusBadge(p.review)}
                         </div>
                         ${renderMockPhotoSvg(p, false)}
@@ -4015,7 +4015,7 @@
                 </select>
               </div>
               <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed">
-                ${isInd ? 'For Individual person jobs, UK Postcode allows nearby verified Job Takers in that Borough / Council to accept and check in accurately.' : 'Linked to Company site registry & UK KYB profile.'}
+                ${isInd ? 'For Individual person jobs, UK Postcode allows nearby verified Workers in that Borough / Council to accept and check in accurately.' : 'Linked to Company site registry & UK KYB profile.'}
               </div>
               <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--primary)]/40 space-y-2">
                 <div class="flex items-center justify-between gap-2">
@@ -4085,8 +4085,8 @@
                   <th class="py-2.5 pr-4 font-medium">Job ID</th>
                   <th class="py-2.5 pr-4 font-medium">Title &amp; Site</th>
                   <th class="py-2.5 pr-4 font-medium">City · Council · UK Postcode</th>
-                  <th class="py-2.5 pr-4 font-medium">Job Giver (Type)</th>
-                  <th class="py-2.5 pr-4 font-medium">Job Taker</th>
+                  <th class="py-2.5 pr-4 font-medium">Client (Type)</th>
+                  <th class="py-2.5 pr-4 font-medium">Worker</th>
                   <th class="py-2.5 pr-4 font-medium">Controller</th>
                   <th class="py-2.5 pr-4 font-medium">Arrival / Control</th>
                   <th class="py-2.5 pr-4 font-medium">Photos (G/T)</th>
@@ -4214,7 +4214,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div>
                 <h2 class="text-sm font-semibold">Control Room Workforce Snapshot (${selectedCouncil === 'all' ? 'All UK Councils' : selectedCouncil})</h2>
-                <p class="text-[var(--muted-foreground)] mt-0.5">Live active workers on shift, actively available Job Takers per UK Borough / Council, and today's shift totals.</p>
+                <p class="text-[var(--muted-foreground)] mt-0.5">Live active workers on shift, actively available Workers per UK Borough / Council, and today's shift totals.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="ctrl-borough-select" class="px-3 py-1.5 rounded-[10px] bg-[var(--content)] border border-[var(--border)] font-medium">
@@ -4242,7 +4242,7 @@
               </div>
 
               <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
-                <div class="text-[var(--muted-foreground)]">Worked Today (Job Takers)</div>
+                <div class="text-[var(--muted-foreground)]">Worked Today (Workers)</div>
                 <div class="text-2xl font-semibold mt-1 tabular-nums">${workedTodayNames.size}</div>
                 <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${liveBooked.length} still on shift · ${finishedTodayCount} completed today</div>
               </div>
@@ -4267,15 +4267,15 @@
             </div>
           </div>
 
-          <!-- Continuous Live Job Taker Status Monitor (Booked On -> Until Booked Off) -->
+          <!-- Continuous Live Worker Status Monitor (Booked On -> Until Booked Off) -->
           <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-[#22c55e] animate-pulse"></span>
-                  <h2 class="text-sm font-semibold">Live Booked-On Job Takers — Control Room Status (${liveBooked.length} Live on Shift)</h2>
+                  <h2 class="text-sm font-semibold">Live Booked-On Workers — Control Room Status (${liveBooked.length} Live on Shift)</h2>
                 </div>
-                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Continuously visible to the Control Room from the instant a Job Taker taps <strong>Book On (Start shift)</strong> in the app until they tap <strong>Book Off (Finish shift)</strong>.</p>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Continuously visible to the Control Room from the instant a Worker taps <strong>Book On (Start shift)</strong> in the app until they tap <strong>Book Off (Finish shift)</strong>.</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 ${[
@@ -4293,7 +4293,7 @@
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                    <th class="py-2 pr-4 font-medium">Job Taker</th>
+                    <th class="py-2 pr-4 font-medium">Worker</th>
                     <th class="py-2 pr-4 font-medium">Job · Client · Postcode</th>
                     <th class="py-2 pr-4 font-medium">Current App Status (All-Time Until Book-Off)</th>
                     <th class="py-2 pr-4 font-medium">Booked On · Live Ping</th>
@@ -4335,7 +4335,7 @@
                       </td>
                     </tr>
                   `;
-                  }).join('') : `<tr><td colspan="6" class="py-6 text-center text-[var(--muted-foreground)]">No Job Takers currently booked on. Open <strong>Web &amp; Mobile Portals → Job Taker Web Login</strong> and click <strong>Start shift</strong> to stream live status here until Book Off.</td></tr>`}
+                  }).join('') : `<tr><td colspan="6" class="py-6 text-center text-[var(--muted-foreground)]">No Workers currently booked on. Open <strong>Web &amp; Mobile Portals → Worker Web Login</strong> and click <strong>Start shift</strong> to stream live status here until Book Off.</td></tr>`}
                 </tbody>
               </table>
             </div>
@@ -4406,12 +4406,12 @@
 
     function renderReports() {
       const exportsList = [
-        { title: 'Job Givers (Clients) — 1-Year Excel', kind: 'job-givers', scope: '12+ Months (Visa Proof)', desc: 'Company & Individual hirers, contacts, Companies House/VAT, addresses, hours given work & GBP spendings.' },
-        { title: 'Job Takers (Workers) — 1-Year Excel', kind: 'job-takers', scope: '12+ Months (Visa Proof)', desc: 'Workers, DOB, address, Right-to-Work refs, SIA/DBS, Student 20h cap status, worked hours & GBP earnings.' },
+        { title: 'Clients (Clients) — 1-Year Excel', kind: 'job-givers', scope: '12+ Months (Visa Proof)', desc: 'Company & Individual hirers, contacts, Companies House/VAT, addresses, hours given work & GBP spendings.' },
+        { title: 'Workers (Workers) — 1-Year Excel', kind: 'job-takers', scope: '12+ Months (Visa Proof)', desc: 'Workers, DOB, address, Right-to-Work refs, SIA/DBS, Student 20h cap status, worked hours & GBP earnings.' },
         { title: 'Combined Client + Worker Proof Pack', kind: 'combined', scope: '12+ Months Unified', desc: 'Single Excel workbook matching all clients and workers with bank statement audit totals.' },
         { title: 'Job Completion & Attendance Summary', kind: 'combined', scope: state.range.toUpperCase(), desc: 'All jobs, arrival confirmations, cancellations and Controller decisions.' },
         { title: 'Financial Accounts Export (GBP)', kind: 'job-givers', scope: state.range.toUpperCase(), desc: 'Invoices issued, money received, outstanding balances, costs and refunds.' },
-        { title: 'Registrations & Verification Audit', kind: 'job-takers', scope: state.range.toUpperCase(), desc: 'New Job Giver and Job Taker sign-ups and document verification status.' }
+        { title: 'Registrations & Verification Audit', kind: 'job-takers', scope: state.range.toUpperCase(), desc: 'New Client and Worker sign-ups and document verification status.' }
       ];
       return `
         <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
@@ -4518,7 +4518,7 @@
     }
 
     function renderPortalPreview() {
-      const isGiver = state.portalRole === 'Job Giver';
+      const isGiver = state.portalRole === 'Client';
       const giver = state.jobGivers.find(g => g.id === state.portalGiverId) || state.jobGivers[0];
       const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
       const giverJobs = state.jobs.filter(j => j.giver === giver.company);
@@ -4533,8 +4533,8 @@
           <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--border)]">
             <div class="flex flex-wrap items-center gap-1.5">
               ${[
-                { role: 'Job Giver', label: 'Job Giver Mode (Request Job)' },
-                { role: 'Job Taker', label: 'Job Taker Mode (Do Job)' }
+                { role: 'Client', label: 'Client · Hire Mode (Request Shift)' },
+                { role: 'Worker', label: 'Worker · Work Mode (Do Shift)' }
               ].map(m => `
                 <button data-portal-role="${m.role}" class="portal-role-btn px-3 py-1.5 rounded-[10px] border font-medium ${
                   state.portalRole === m.role ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
@@ -5196,7 +5196,7 @@
             </thead>
             <tbody>
               ${state.accessUsers.map(u => {
-                const isMember = u.role.includes('Job Giver') || u.role.includes('Job Taker') || u.role.includes('Unified Member');
+                const isMember = u.role.includes('Client') || u.role.includes('Worker') || u.role.includes('Unified Member');
                 const platforms = isMember ? 'Website Portal + Mobile App' : 'Staff Web Portal Only';
                 return `
                 <tr class="border-b border-[var(--card-border)] last:border-b-0">
@@ -5277,8 +5277,8 @@
       if (createRegForm) {
         createRegForm.onsubmit = (e) => {
           e.preventDefault();
-          const rRole = state.newRegRole === 'Job Taker' ? 'Job Taker' : 'Job Giver';
-          const isGiver = rRole === 'Job Giver';
+          const rRole = state.newRegRole === 'Worker' ? 'Worker' : 'Client';
+          const isGiver = rRole === 'Client';
           const giverType = isGiver ? (state.newRegGiverType === 'Individual' ? 'Individual' : 'Company') : undefined;
           const isCompanyGiver = isGiver && giverType === 'Company';
           const isIndividualGiver = isGiver && giverType === 'Individual';
@@ -5382,7 +5382,7 @@
               address, city, borough, postcode, sector: trade, regNo: ref, vatNo, insuranceStatus: isIndividualGiver ? 'Personal Hirer Verified' : (doc1 ? 'Verified' : 'Pending Check'),
               controller, agreementSigned: craAccepted, agreementSignatory: craAccepted ? craSignatory : '', agreementRole: contactRole, agreementSignedAt: signedAt, agreementVersion: 'G&G-UK-CRA-v1.0', agreementSigDataUrl: '',
               activeJobs: 0, totalJobs: 0, sites: 1, status: isApproved ? 'Active' : 'Paused', joined: '2026-11-26',
-              notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Onboarded ${giverType} Job Giver via ${newId}${craAccepted ? ` (Client Responsibility Agreement signed by ${craSignatory}).` : '.'}` }]
+              notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Onboarded ${giverType} Client via ${newId}${craAccepted ? ` (Client Responsibility Agreement signed by ${craSignatory}).` : '.'}` }]
             });
           } else {
             const docsStatus = isApproved ? 'Verified' : 'Pending Controller Check';
@@ -5422,7 +5422,7 @@
           }
           state.accessUsers.unshift({
             name: contact, email,
-            role: dualMode ? 'Unified Member (Job Giver ⇄ Job Taker)' : rRole,
+            role: dualMode ? 'Unified Member (Client ⇄ Worker)' : rRole,
             scope: dualMode ? `${scope} (Hire & Work Mode Switch)` : scope,
             status: isApproved ? 'Active' : 'Pending'
           });
@@ -5567,7 +5567,7 @@
           }
         };
       }
-      // Job Giver List / Create / Details handlers
+      // Client List / Create / Details handlers
       document.querySelectorAll('.giver-filter-btn').forEach(btn => {
         btn.onclick = () => { state.giverFilter = btn.dataset.giverFilter; renderAll(); };
       });
@@ -5628,9 +5628,9 @@
             id: newId, giverType, company, tradingName, entityType, contact, contactRole, email, phone, address, city, borough, postcode, sector, regNo, vatNo, insuranceStatus, controller,
             agreementSigned: craSigned, agreementSignatory: craSigned ? craSig : '', agreementRole: contactRole, agreementSignedAt: signedAt, agreementVersion: 'G&G-UK-CRA-v1.0', agreementSigDataUrl: '',
             activeJobs: 0, totalJobs: 0, sites: 1, status, joined: '2026-11-26',
-            notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `${giverType} Job Giver created (${status})${craSigned ? ` · Client Responsibility Agreement signed by ${craSig}` : ' · Agreement unsigned'}.` }]
+            notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `${giverType} Client created (${status})${craSigned ? ` · Client Responsibility Agreement signed by ${craSig}` : ' · Agreement unsigned'}.` }]
           });
-          state.accessUsers.unshift({ name: contact, email, role: 'Job Giver', scope: company, status });
+          state.accessUsers.unshift({ name: contact, email, role: 'Client', scope: company, status });
           state.creatingJobGiver = false;
           state.selectedJobGiverId = newId;
           showToast(`Created ${newId} (${company})`);
@@ -5687,7 +5687,7 @@
         };
       }
 
-      // Job Taker List / Create / Details handlers
+      // Worker List / Create / Details handlers
       document.querySelectorAll('.taker-filter-btn').forEach(btn => {
         btn.onclick = () => { state.takerFilter = btn.dataset.takerFilter; renderAll(); };
       });
@@ -5746,9 +5746,9 @@
               { doc: `Right-to-Work (${rtwType})`, status: docsStatus === 'Verified' ? 'Verified by Controller' : docsStatus, updated: '2026-11-26' },
               { doc: 'Proof of Address', status: docsStatus === 'Verified' ? 'Verified by Controller' : docsStatus, updated: '2026-11-26' }
             ],
-            notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Job Taker KYC created (${docsStatus}).` }]
+            notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Worker KYC created (${docsStatus}).` }]
           });
-          state.accessUsers.unshift({ name, email, role: 'Job Taker', scope: 'Own Profile & Jobs', status: docsStatus === 'Verified' ? 'Active' : 'Pending' });
+          state.accessUsers.unshift({ name, email, role: 'Worker', scope: 'Own Profile & Jobs', status: docsStatus === 'Verified' ? 'Active' : 'Pending' });
           state.creatingJobTaker = false;
           state.selectedJobTakerId = newId;
           showToast(`Created ${newId} (${name})`);
@@ -5790,7 +5790,7 @@
       if (openNotifyTakers) {
         openNotifyTakers.onclick = () => {
           const activeCouncil = state.takerBoroughFilter !== 'all' ? state.takerBoroughFilter : 'Your Borough / Council';
-          openModal('Notify Job Takers (Push & In-App Prompts)', `
+          openModal('Notify Workers (Push & In-App Prompts)', `
             <div class="space-y-3">
               <div>
                 <label class="block text-[var(--muted-foreground)] mb-1">Target Borough / Council</label>
@@ -5918,7 +5918,7 @@
           const typedPostcode = document.getElementById('new-job-postcode')?.value.trim().toUpperCase() || 'SW7 2AZ';
           let giverObj = state.jobGivers.find(g => g.company.toLowerCase() === String(typedGiver || '').toLowerCase());
           if (!giverObj) {
-            giverObj = { id: 'TEMP-GIVER', company: typedGiver || 'Client (Job Giver)', contact: typedContact || 'Authorised Signatory', contactRole: 'Client Representative', postcode: typedPostcode, agreementSigned: false, controller: 'Sophie Turner', notes: [] };
+            giverObj = { id: 'TEMP-GIVER', company: typedGiver || 'Client (Hirer)', contact: typedContact || 'Authorised Signatory', contactRole: 'Client Representative', postcode: typedPostcode, agreementSigned: false, controller: 'Sophie Turner', notes: [] };
           }
           openClientAgreementModal(giverObj, (signedGiver) => {
             const sigEl = document.getElementById('new-job-cra-signatory');
@@ -6174,7 +6174,7 @@
       const portalQuickSwitch = document.getElementById('portal-quick-switch-mode');
       if (portalQuickSwitch) {
         portalQuickSwitch.onclick = () => {
-          state.portalRole = state.portalRole === 'Job Giver' ? 'Job Taker' : 'Job Giver';
+          state.portalRole = state.portalRole === 'Client' ? 'Worker' : 'Client';
           showToast(`Switched mode on same account -> ${state.portalRole} Mode`);
           renderAll();
         };
@@ -6287,7 +6287,7 @@
           const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
           state.safetyIncidents.unshift({
             id: `SAFE-${103 + state.safetyIncidents.length}`, type: 'Lone-Worker Check-In',
-            reporter: `${taker.name} (Job Taker)`, job: 'Active Shift',
+            reporter: `${taker.name} (Worker)`, job: 'Active Shift',
             detail: `Lone-worker check-in confirmed safe at ${taker.postcode}.`, time: 'Just now', status: 'Safe'
           });
           state.controllerUpdatesFeed.unshift({
@@ -6430,7 +6430,7 @@
         const triggerSos = () => {
           state.safetyIncidents.unshift({
             id: `SAFE-${103 + state.safetyIncidents.length}`, type: 'SOS PANIC ALERT',
-            reporter: `${taker.name} (Job Taker)`, job: 'URGENT',
+            reporter: `${taker.name} (Worker)`, job: 'URGENT',
             detail: `Hold-to-Send SOS triggered from ${taker.city} (${taker.postcode}) — Controller immediate call dispatched.`, time: 'Just now', status: 'Escalated'
           });
           syncLiveWorkerSession(taker, { state: 'SOS Alert Active — Urgent', activity: `Hold-to-Send SOS Triggered (${taker.postcode})`, lastPing: `SOS Signal (${new Date().toTimeString().slice(0, 5)} · ${taker.postcode})` });
@@ -6770,7 +6770,7 @@
           state.portalIncidentsList.unshift({ ...d });
           state.safetyIncidents.unshift({
             id: `SAFE-${103 + state.safetyIncidents.length}`, type: `Incident: ${d.type}`,
-            reporter: `${taker.name} (Job Taker)`, job: taker.postcode,
+            reporter: `${taker.name} (Worker)`, job: taker.postcode,
             detail: `${d.desc}${d.signature ? ` [Signed: ${d.signature}]` : ''}${d.addedToSr ? ' [Added to SR]' : ''}`, time: d.time || 'Just now', status: 'Under Controller Review'
           });
           state.controllerUpdatesFeed.unshift({
@@ -6809,7 +6809,7 @@
           const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
           state.safetyIncidents.unshift({
             id: `SAFE-${103 + state.safetyIncidents.length}`, type: 'SOS PANIC ALERT',
-            reporter: `${taker.name} (Job Taker)`, job: 'URGENT',
+            reporter: `${taker.name} (Worker)`, job: 'URGENT',
             detail: `Panic button triggered from ${taker.city} (${taker.postcode}) — Controller immediate call dispatched.`, time: 'Just now', status: 'Escalated'
           });
           state.controllerUpdatesFeed.unshift({
@@ -6848,7 +6848,7 @@
             if (!desc) { showToast('Please describe the accident or hazard'); return; }
             state.safetyIncidents.unshift({
               id: `SAFE-${103 + state.safetyIncidents.length}`, type: rType,
-              reporter: `${taker.name} (Job Taker)`, job: taker.postcode,
+              reporter: `${taker.name} (Worker)`, job: taker.postcode,
               detail: desc, time: 'Just now', status: 'Under Controller Review'
             });
             state.controllerUpdatesFeed.unshift({
@@ -6898,28 +6898,28 @@
 
       if (isCreatingReg) {
         pageTitle = 'Create Registration';
-        pageSub = 'Register a new Job Giver or Job Taker (Job Receiver) account';
+        pageSub = 'Register a new Client or Worker account';
         bcText = 'Registrations / New Registration';
       } else if (activeReg) {
         pageTitle = `${activeReg.name} (${activeReg.id})`;
         pageSub = `${activeReg.role} · ${activeReg.city} · ${activeReg.borough || '—'} · ${activeReg.postcode || ''}`;
         bcText = `Registrations / ${activeReg.id}`;
       } else if (isCreatingGiver) {
-        pageTitle = 'Create Job Giver';
-        pageSub = 'Add a new Company or Individual Person Job Giver account';
-        bcText = 'Job Givers / New Job Giver';
+        pageTitle = 'Create Client';
+        pageSub = 'Add a new Company or Individual Person Client account';
+        bcText = 'Clients / New Client';
       } else if (activeGiver) {
         pageTitle = `${activeGiver.company} (${activeGiver.id})`;
         pageSub = `${activeGiver.sector} · ${activeGiver.city} · ${activeGiver.borough || '—'} · ${activeGiver.postcode || ''}`;
-        bcText = `Job Givers / ${activeGiver.id}`;
+        bcText = `Clients / ${activeGiver.id}`;
       } else if (isCreatingTaker) {
-        pageTitle = 'Create Job Taker (Job Receiver)';
+        pageTitle = 'Create Worker';
         pageSub = 'Add a new worker account and assign document verification';
-        bcText = 'Job Takers / New Job Taker';
+        bcText = 'Workers / New Worker';
       } else if (activeTaker) {
         pageTitle = `${activeTaker.name} (${activeTaker.id})`;
         pageSub = `${activeTaker.trade} · ${activeTaker.city} · ${activeTaker.borough || '—'} · ${activeTaker.postcode || ''}`;
-        bcText = `Job Takers / ${activeTaker.id}`;
+        bcText = `Workers / ${activeTaker.id}`;
       } else if (isCreatingJob) {
         pageTitle = 'Create New Job';
         pageSub = 'Company or Individual Person job posting with mandatory UK Postcode';
@@ -7000,7 +7000,7 @@
     document.getElementById('mobile-open-btn').onclick = () => { state.mobileNavOpen = true; syncSidebarChrome(); };
     document.getElementById('mobile-close-btn').onclick = () => { state.mobileNavOpen = false; syncSidebarChrome(); };
     document.getElementById('mobile-backdrop').onclick = () => { state.mobileNavOpen = false; syncSidebarChrome(); };
-    document.getElementById('team-shell-btn').onclick = () => openModal('Guard & Gleam App Shell', '<div class="space-y-2"><div><strong>Active Shell:</strong> Management Web Dashboard (Owner / Manager / Admin)</div><div><strong>Architecture:</strong> Next.js AppShell + NestJS API + PostgreSQL</div><div class="text-[var(--muted-foreground)]">Other platform shells: Controller Control Room (Web) &amp; Job Giver / Job Taker (Expo Mobile).</div></div>');
+    document.getElementById('team-shell-btn').onclick = () => openModal('Guard & Gleam App Shell', '<div class="space-y-2"><div><strong>Active Shell:</strong> Management Web Dashboard (Owner / Manager / Admin)</div><div><strong>Architecture:</strong> Next.js AppShell + NestJS API + PostgreSQL</div><div class="text-[var(--muted-foreground)]">Other platform shells: Controller Control Room (Web) &amp; Client / Worker (Expo Mobile).</div></div>');
     document.getElementById('nav-support').onclick = () => openModal('Support & Documentation', '<p>Need help configuring Guard &amp; Gleam? Check <strong>docs/13_MANAGEMENT_DASHBOARD_AND_EMAIL.md</strong> or message your Control Room lead.</p>');
     document.getElementById('nav-settings').onclick = () => { state.activeTab = 'access'; resetSubViews(); renderAll(); };
     document.getElementById('user-menu-btn').onclick = () => openModal('Account & Workspace', '<div class="space-y-2"><div><strong>Workspace:</strong> Guard &amp; Gleam Operations</div><div><strong>Signed in as:</strong> Alex Morgan (Owner / Manager / Admin)</div><div><strong>Email:</strong> alex.morgan@guardandgleam.co.uk</div></div>');
