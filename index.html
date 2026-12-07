@@ -1057,8 +1057,8 @@
         { name: 'Alex Morgan', email: 'alex.morgan@guardandgleam.co.uk', role: 'Owner / Manager / Admin', scope: 'Full Operation', status: 'Active' },
         { name: 'Sophie Turner', email: 'sophie.t@guardandgleam.co.uk', role: 'Controller', scope: 'North & Midlands Queue', status: 'Active' },
         { name: 'Liam Walsh', email: 'liam.w@guardandgleam.co.uk', role: 'Controller', scope: 'London & South Queue', status: 'Active' },
-        { name: 'Hannah Clarke', email: 'hannah@apexsecurity.co.uk', role: 'Job Giver', scope: 'Apex Security Ltd', status: 'Active' },
-        { name: 'Daniel Okafor', email: 'daniel.o@example.co.uk', role: 'Job Taker', scope: 'Own Profile & Jobs', status: 'Active' }
+        { name: 'Hannah Clarke', email: 'hannah@apexsecurity.co.uk', role: 'Unified Member (Job Giver ⇄ Job Taker)', scope: 'Apex Security Ltd (Hire & Work Mode Switch)', status: 'Active' },
+        { name: 'Daniel Okafor', email: 'daniel.o@example.co.uk', role: 'Unified Member (Job Giver ⇄ Job Taker)', scope: 'Work Shifts + Request Shifts (1 Account)', status: 'Active' }
       ],
       rangeData: {
         '7d': {
@@ -2396,7 +2396,7 @@
             <div class="lg:col-span-8 space-y-4">
               <!-- Role Selection Cards (BoardUI Radio Card pattern) -->
               <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3">
-                <h3 class="text-sm font-semibold">1. Select Account Role</h3>
+                <h3 class="text-sm font-semibold">1. Select Initial Account Setup <span class="text-xs font-normal text-[var(--muted-foreground)]">(1 Unified Login supports both Job Giver &amp; Job Taker)</span></h3>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   ${roles.map(role => {
                     const active = r === role.value;
@@ -2415,6 +2415,10 @@
                     `;
                   }).join('')}
                 </div>
+                <label class="flex items-center gap-2 pt-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
+                  <input id="new-reg-dual-mode" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span><strong>Enable Dual Mode Switch (Recommended):</strong> Same user can both <strong>request jobs (Job Giver)</strong> &amp; <strong>do jobs (Job Taker)</strong> on 1 login (self-booking blocked).</span>
+                </label>
                 ${isGiver ? `
                   <div class="pt-3 border-t border-[var(--border)] space-y-2">
                     <div class="text-xs font-medium text-[var(--muted-foreground)]">Are you registering as a Company or an Individual Person?</div>
@@ -4504,6 +4508,15 @@
       `;
     }
 
+    function isSelfPostedJob(job, taker) {
+      if (!job || !taker) return false;
+      const tName = String(taker.name || '').trim().toLowerCase();
+      if (!tName) return false;
+      const gName = String(job.giver || '').trim().toLowerCase();
+      const gContact = String(job.giverContact || '').trim().toLowerCase();
+      return gContact === tName || gName.startsWith(tName);
+    }
+
     function renderPortalPreview() {
       const isGiver = state.portalRole === 'Job Giver';
       const giver = state.jobGivers.find(g => g.id === state.portalGiverId) || state.jobGivers[0];
@@ -4516,16 +4529,22 @@
 
       return `
         <div class="boardui-card p-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-3 text-xs">
-          <!-- Single Minimalist Top Role & Context Bar -->
+          <!-- Single Unified Member Mode Switcher (One Login -> Request Jobs OR Do Jobs) -->
           <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--border)]">
             <div class="flex flex-wrap items-center gap-1.5">
-              ${['Job Giver', 'Job Taker'].map(role => `
-                <button data-portal-role="${role}" class="portal-role-btn px-3 py-1.5 rounded-[10px] border font-medium ${
-                  state.portalRole === role ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
-                }">${role} Web Login</button>
+              ${[
+                { role: 'Job Giver', label: 'Job Giver Mode (Request Job)' },
+                { role: 'Job Taker', label: 'Job Taker Mode (Do Job)' }
+              ].map(m => `
+                <button data-portal-role="${m.role}" class="portal-role-btn px-3 py-1.5 rounded-[10px] border font-medium ${
+                  state.portalRole === m.role ? 'boardui-btn-primary border-transparent' : 'bg-[var(--content)] border-[var(--border)]'
+                }">${m.label}</button>
               `).join('')}
               <span class="mx-1 text-[var(--border)]">|</span>
-              <span class="bui-chip bui-chip-lime">Synced Web + Mobile Login</span>
+              <span class="bui-chip bui-chip-lime">1 Unified Account (Switch Mode)</span>
+              <button type="button" id="portal-quick-switch-mode" class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] font-medium">
+                ⇄ Switch to ${isGiver ? 'Do Job (Taker)' : 'Request Job (Giver)'}
+              </button>
               ${!isGiver ? `<span class="bui-chip ${(state.threatLevel === 'SEVERE' || state.threatLevel === 'CRITICAL') ? 'bui-chip-rose' : 'bui-chip-amber'}">Threat: ${state.threatLevel}</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -4740,18 +4759,20 @@
                     <tbody>
                       ${openJobs.map(j => {
                         const oBrk = getShiftBreakInfo(j.shift);
+                        const selfPosted = j.status === 'Open' && isSelfPostedJob(j, taker);
                         const rest = j.status === 'Open' ? check11hRest(taker.lastShiftEnd, j.date, j.shift) : { blocked: false };
                         const stu = j.status === 'Open' ? checkStudent20hCap(taker, j.shift) : { blocked: false };
                         return `
                         <tr class="border-b border-[var(--card-border)] last:border-b-0 hover:bg-[var(--content)]/60">
-                          <td class="py-2.5 pr-4"><div class="font-medium">${j.title}</div><div class="mt-0.5 flex flex-wrap gap-1"><span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span>${j.carRequired ? '<span class="bui-chip bui-chip-amber">🚗 Car Req</span>' : ''}${j.securityCoverType && j.securityCoverType !== 'Standard Scheduled Shift' ? `<span class="bui-chip bui-chip-blue">🛡️ ${j.securityCoverType}</span>` : ''}</div></td>
+                          <td class="py-2.5 pr-4"><div class="font-medium">${j.title}</div><div class="mt-0.5 flex flex-wrap gap-1"><span class="bui-chip ${j.creatorType === 'Individual' ? 'bui-chip-orange' : 'bui-chip-primary'}">${j.creatorType || 'Company'}</span>${j.carRequired ? '<span class="bui-chip bui-chip-amber">🚗 Car Req</span>' : ''}${j.securityCoverType && j.securityCoverType !== 'Standard Scheduled Shift' ? `<span class="bui-chip bui-chip-blue">🛡️ ${j.securityCoverType}</span>` : ''}${selfPosted ? '<span class="bui-chip bui-chip-rose">Own Posted Job</span>' : ''}</div></td>
                           <td class="py-2.5 pr-4">${j.borough} · <span class="font-mono font-semibold">${j.postcode || '—'}</span></td>
                           <td class="py-2.5 pr-4"><div>${j.date} · ${j.shift} (${oBrk.hoursLabel})</div><div class="mt-0.5 flex flex-wrap gap-1">${oBrk.badgeHtml} ${rest.blocked ? `<span class="bui-chip bui-chip-rose">Rest &lt;11h (${rest.nextEligibleTime})</span>` : ''} ${stu.blocked ? `<span class="bui-chip bui-chip-rose">Student ${stu.used}/20h Cap</span>` : ''}</div></td>
                           <td class="py-2.5 pr-4 font-semibold tabular-nums">${gbp(j.rateGbp)}</td>
                           <td class="py-2.5 text-right space-x-1">
                             <button type="button" data-brief-job="${j.id}" data-brief-title="${j.title}" data-brief-sector="${j.sector || ''}" data-brief-pattern="${j.shiftPattern || ''}" data-brief-shift="${j.shift}" class="watch-briefing-btn px-2 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[11px]" title="Watch AI Role &amp; Responsibilities Video">🎬 Briefing</button>
                             ${j.status === 'Open'
-                              ? (stu.blocked ? `<button type="button" disabled class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] opacity-60 cursor-not-allowed">20h Cap</button>`
+                              ? (selfPosted ? `<button type="button" disabled class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] opacity-60 cursor-not-allowed">Own Job</button>`
+                                : stu.blocked ? `<button type="button" disabled class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] opacity-60 cursor-not-allowed">20h Cap</button>`
                                 : rest.blocked ? `<button type="button" disabled class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] opacity-60 cursor-not-allowed">Rest &lt;11h</button>`
                                 : `<button data-portal-accept="${j.id}" class="portal-accept-btn boardui-btn-primary px-2.5 py-1 rounded-lg font-medium">Accept</button>`)
                               : statusBadge(j.status)}
@@ -5175,13 +5196,14 @@
             </thead>
             <tbody>
               ${state.accessUsers.map(u => {
-                const platforms = (u.role === 'Job Giver' || u.role === 'Job Taker') ? 'Website Portal + Mobile App' : 'Staff Web Portal Only';
+                const isMember = u.role.includes('Job Giver') || u.role.includes('Job Taker') || u.role.includes('Unified Member');
+                const platforms = isMember ? 'Website Portal + Mobile App' : 'Staff Web Portal Only';
                 return `
                 <tr class="border-b border-[var(--card-border)] last:border-b-0">
                   <td class="py-3 pr-4 font-medium">${u.name}</td>
                   <td class="py-3 pr-4 text-[var(--muted-foreground)]">${u.email}</td>
                   <td class="py-3 pr-4 font-medium">${u.role}</td>
-                  <td class="py-3 pr-4"><span class="bui-chip ${u.role === 'Job Giver' || u.role === 'Job Taker' ? 'bui-chip-blue' : 'bui-chip-neutral'}">${platforms}</span></td>
+                  <td class="py-3 pr-4"><span class="bui-chip ${isMember ? 'bui-chip-blue' : 'bui-chip-neutral'}">${platforms}</span></td>
                   <td class="py-3 pr-4 text-[var(--muted-foreground)]">${u.scope}</td>
                   <td class="py-3">${statusBadge(u.status)}</td>
                 </tr>
@@ -5377,7 +5399,33 @@
               notes: [{ actor: 'Alex Morgan (Management)', time: 'Just now', text: noteText || `Onboarded via ${newId}.` }]
             });
           }
-          state.accessUsers.unshift({ name: contact, email, role: rRole, scope, status: isApproved ? 'Active' : 'Pending' });
+          const dualMode = Boolean(document.getElementById('new-reg-dual-mode')?.checked);
+          if (dualMode && isGiver) {
+            state.jobTakers.unshift({
+              id: `JT-${501 + state.jobTakers.length}`, name: contact, dob: '1992-01-01', niNumber: 'Not collected', dbsStatus: 'Pending Check',
+              trade: trade || 'Dual-Mode Member (Security / Cleaning)', email, phone, address, city, borough, postcode,
+              emergencyName: contact, emergencyPhone: phone, photoIdType: 'Passport / Driving Licence', rtwType: 'Pending Worker KYC',
+              rtwRef: 'Pending', rtwExpiry: 'Pending', licenceRef: 'Pending', licenceExpiry: 'Pending',
+              isStudent: false, weeklyHoursLimit: null, weeklyHoursWorked: 0, controller, docsStatus: 'Pending Worker Docs (Giver Ready)',
+              activeShifts: 0, completed: 0, joined: '2026-11-26', docChecklist: [],
+              notes: [{ actor: 'System', time: 'Just now', text: 'Dual-mode member enabled: can request jobs now and accept jobs once Worker KYC is uploaded.' }]
+            });
+          } else if (dualMode && !isGiver) {
+            state.jobGivers.unshift({
+              id: `JG-${201 + state.jobGivers.length}`, giverType: 'Individual', company: `${name} (Individual)`, tradingName: 'Private Hirer',
+              entityType: 'Individual Person', contact: name, contactRole: 'Dual-Mode Member', email, phone, address, city, borough, postcode,
+              sector: trade || 'Personal Hire', regNo: 'Dual-Mode KYC', vatNo: 'N/A', insuranceStatus: 'Agreement Required to Post',
+              controller, agreementSigned: false, agreementSignatory: '', agreementRole: '', agreementSignedAt: '', agreementVersion: 'G&G-UK-CRA-v1.0', agreementSigDataUrl: '',
+              activeJobs: 0, totalJobs: 0, sites: 1, status: isApproved ? 'Active' : 'Paused', joined: '2026-11-26',
+              notes: [{ actor: 'System', time: 'Just now', text: 'Dual-mode member enabled: can request jobs by signing the Client Responsibility Agreement.' }]
+            });
+          }
+          state.accessUsers.unshift({
+            name: contact, email,
+            role: dualMode ? 'Unified Member (Job Giver ⇄ Job Taker)' : rRole,
+            scope: dualMode ? `${scope} (Hire & Work Mode Switch)` : scope,
+            status: isApproved ? 'Active' : 'Pending'
+          });
 
           state.creatingRegistration = false;
           state.selectedRegistrationId = newId;
@@ -6123,6 +6171,14 @@
       document.querySelectorAll('.portal-role-btn').forEach(btn => {
         btn.onclick = () => { state.portalRole = btn.dataset.portalRole; renderAll(); };
       });
+      const portalQuickSwitch = document.getElementById('portal-quick-switch-mode');
+      if (portalQuickSwitch) {
+        portalQuickSwitch.onclick = () => {
+          state.portalRole = state.portalRole === 'Job Giver' ? 'Job Taker' : 'Job Giver';
+          showToast(`Switched mode on same account -> ${state.portalRole} Mode`);
+          renderAll();
+        };
+      }
       const portalGiverSel = document.getElementById('portal-giver-select');
       if (portalGiverSel) portalGiverSel.onchange = e => { state.portalGiverId = e.target.value; renderAll(); };
       const portalTakerSel = document.getElementById('portal-taker-select');
@@ -6171,6 +6227,10 @@
           const j = state.jobs.find(x => x.id === btn.dataset.portalAccept);
           const taker = state.jobTakers.find(t => t.id === state.portalTakerId) || state.jobTakers[0];
           if (j && taker) {
+            if (isSelfPostedJob(j, taker)) {
+              showToast('Blocked: Cannot accept your own posted job (self-booking disabled).');
+              return;
+            }
             const stu = checkStudent20hCap(taker, j.shift);
             if (stu.blocked) {
               showToast(`Blocked: Student visa 20h weekly cap (${stu.used}/20h used; cannot take +${stu.shiftHours}h shift)`);
